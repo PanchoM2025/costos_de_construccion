@@ -43,6 +43,100 @@ def _nuevo_id_insumo(conn, cod_ins):
     return enc(n)
 
 
+def _nuevo_id_tarea(conn, id_rs):
+    """id_tarea libre dentro del subrubro id_rs: id_rs + 2 caracteres base 36."""
+    dec = lambda s: sum(_B36.index(ch) * 36**i for i, ch in enumerate(reversed(s.upper())))
+    usados = {dec(r[0][2:]) for r in conn.execute(
+        "SELECT id_tarea FROM tareas WHERE id_rs=? AND id_tarea IS NOT NULL", (id_rs,)) if r[0]}
+    n = 0
+    while n in usados: n += 1
+    s = ""
+    while n: s = _B36[n % 36] + s; n //= 36
+    return id_rs + s.rjust(2, "0")
+
+
+def _mover_familia(conn, id_tarea_base, id_rs):
+    """Lleva la tarea y todas sus variantes (misma id_tarea_base) al subrubro id_rs,
+    con id_tarea nuevos. Los triggers actualizan id_tarea_base e incidencias_id."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(tareas)")}
+    if not id_tarea_base or "id_tarea_base" not in cols:
+        return 0
+    filas = conn.execute("SELECT id, id_rs FROM tareas WHERE id_tarea_base=? ORDER BY id",
+                         (id_tarea_base,)).fetchall()
+    n = 0
+    for tar_id, rs in filas:
+        if rs == id_rs:
+            continue
+        conn.execute("UPDATE tareas SET id_rs=?, id_tarea=? WHERE id=?",
+                     (id_rs, _nuevo_id_tarea(conn, id_rs), tar_id))
+        n += 1
+    return n
+
+
+def _normalizar_desc(s):
+    import unicodedata, re
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[^a-z0-9/<>]+", " ", s)
+    return " ".join(s.split())
+
+
+def _descripciones_parecidas(conn, desc, cod_propio="", id_tarea_base=None, umbral=0.85):
+    """Tareas con la misma descripción o una muy parecida (ignora mayúsculas, tildes,
+    puntos). No cuenta la propia familia: la tarea base y sus variantes S/E/X/T/M.
+    Devuelve [(cod_tar, descripcion, subrubro)], una por familia."""
+    import difflib, re
+    n = _normalizar_desc(desc)
+    if not n:
+        return []
+    letras = "SETXM"
+    base_cod = cod_propio[:-1] if cod_propio[-1:] in letras and len(cod_propio) > 1 else cod_propio
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(tareas)")}
+    c_base = "id_tarea_base" if "id_tarea_base" in cols else "NULL"
+    res, familias = [], set()
+    for cod, d, id_rs, fam in conn.execute(
+            f"SELECT cod_tar, descripcion, id_rs, {c_base} FROM tareas WHERE activo=1 ORDER BY cod_tar"):
+        b = cod[:-1] if cod[-1:] in letras and len(cod) > 1 else cod
+        if b == base_cod or (id_tarea_base and fam == id_tarea_base):
+            continue
+        clave = fam or b
+        if clave in familias:
+            continue
+        m = _normalizar_desc(d)
+        # Medidas distintas (08/15/20 vs 12/18/33, 0,15 vs 0,30) = tareas distintas
+        if re.findall(r"\d+", m) != re.findall(r"\d+", n):
+            continue
+        # Solo cuenta como repetida si las palabras distintas son la misma escrita de
+        # otra forma (superficial/superficie); interior/exterior, PB/PA, pino/cedro no.
+        a = sorted(set(n.split()) - set(m.split()))
+        b = sorted(set(m.split()) - set(n.split()))
+        if len(a) != len(b) or any(
+                len(w) <= 3 or max(difflib.SequenceMatcher(None, w, x).ratio() for x in b) < umbral
+                for w in a):
+            continue
+        if m == n or difflib.SequenceMatcher(None, n, m).ratio() >= umbral:
+            familias.add(clave)
+            res.append((cod, d, _nombre_subrubro(conn, id_rs)))
+    return res
+
+
+def _confirmar_desc_repetida(parent, conn, desc, cod, id_tarea_base=None):
+    """Avisa si ya hay otra tarea con esa descripción. True = seguir."""
+    par = _descripciones_parecidas(conn, desc, cod, id_tarea_base)
+    if not par:
+        return True
+    lista = "\n".join(f"  • {c}  {d}   [{s}]" for c, d, s in par[:8])
+    return messagebox.askyesno("Descripción repetida",
+        f"Ya existe{'n' if len(par) > 1 else ''} tarea{'s' if len(par) > 1 else ''} "
+        f"con la misma descripción o una muy parecida:\n\n{lista}\n\n"
+        f"¿Guardar «{desc}» igual?", icon="warning", parent=parent)
+
+
+def _nombre_subrubro(conn, id_rs):
+    r = conn.execute("SELECT cod_rubro, designacion FROM rubros WHERE id_rs_ini=? "
+                     "ORDER BY es_padre LIMIT 1", (id_rs,)).fetchone()
+    return f"{r[0]} — {r[1]}" if r else (id_rs or "sin subrubro")
+
+
 def _ensure_extra_columns():
     with get_conn() as conn:
         cols = [r[1] for r in conn.execute("PRAGMA table_info(tareas)").fetchall()]
@@ -990,6 +1084,14 @@ class ModificarTareaDialog(tk.Toplevel):
         if not cod: self.lbl_error.config(text="El código no puede estar vacío."); return
         if not desc: self.lbl_error.config(text="La descripción no puede estar vacía."); return
         cantidad=self._cantidad_guardada      # el campo es de solo lectura: se conserva lo que había
+        with get_conn() as conn:
+            r=conn.execute("SELECT descripcion FROM tareas WHERE id=?",(self.tar_id,)).fetchone()
+            cols_t={x[1] for x in conn.execute("PRAGMA table_info(tareas)")}
+            fam=(conn.execute("SELECT id_tarea_base FROM tareas WHERE id=?",(self.tar_id,)).fetchone()
+                 if "id_tarea_base" in cols_t else None)
+            if (r and _normalizar_desc(r[0])!=_normalizar_desc(desc)
+                    and not _confirmar_desc_repetida(self,conn,desc,cod,fam[0] if fam else None)):
+                return
         sub_match=self._sub_info.get(sub_label); id_rs=sub_match[1] if sub_match else self.id_rs_orig
         if id_rs and id_rs!=self.id_rs_orig:
             with get_conn() as conn:
@@ -1020,6 +1122,10 @@ class ModificarTareaDialog(tk.Toplevel):
                 if "cantidad" not in cols: conn.execute("ALTER TABLE tareas ADD COLUMN cantidad REAL")
                 conn.execute("UPDATE tareas SET cod_tar=?,descripcion=?,unidad=?,id_rs=?,id_tarea=?,cantidad=? WHERE id=?",
                              (cod,desc,unid,id_rs,id_tarea,cantidad,self.tar_id))
+                # Cambio de subrubro: la tarea se mueve con todas sus variantes
+                if id_rs and id_rs!=self.id_rs_orig and "id_tarea_base" in cols:
+                    fam=conn.execute("SELECT id_tarea_base FROM tareas WHERE id=?",(self.tar_id,)).fetchone()
+                    if fam: _mover_familia(conn,fam[0],id_rs)
                 # La descripción es de la tarea: se aplica también a sus variantes (S/E/X/T y la propia)
                 if "id_tarea_base" in cols:
                     conn.execute("""UPDATE tareas SET descripcion=? WHERE id_tarea_base IS NOT NULL
@@ -1104,7 +1210,22 @@ class AgregarTareaDialog(tk.Toplevel):
         with get_conn() as conn:
             if conn.execute("SELECT 1 FROM tareas WHERE cod_tar=?",(cod,)).fetchone():
                 self.lbl_error.config(text=f"El código «{cod}» ya existe."); return
+            if not _confirmar_desc_repetida(self,conn,desc,cod): return
             conn.execute("INSERT INTO tareas (cod_tar,descripcion,unidad,activo,id_tarea,id_rs) VALUES (?,?,?,1,?,?)",(cod,desc,unid,id_tarea,id_rs))
+            # Variante (S/E/X/T/M) de una tarea que está en otro subrubro: la familia se
+            # muestra en el subrubro de la tarea base, así que tienen que coincidir.
+            base=conn.execute("""SELECT b.cod_tar,b.id_rs,b.id_tarea FROM tareas n JOIN tareas b
+                                 ON b.id_tarea=n.id_tarea_base AND b.id<>n.id
+                                 WHERE n.cod_tar=?""",(cod,)).fetchone() if id_rs else None
+            if base and base[1]!=id_rs:
+                if messagebox.askyesno("Variante en otro subrubro",
+                        f"{cod} es una variante de {base[0]}, que está en\n  {_nombre_subrubro(conn,base[1])}.\n\n"
+                        f"¿Mover {base[0]} y todas sus variantes a\n  {_nombre_subrubro(conn,id_rs)}?\n\n"
+                        f"No = {cod} queda junto a {base[0]}, en su subrubro.",parent=self):
+                    _mover_familia(conn,base[2],id_rs)
+                else:
+                    conn.execute("UPDATE tareas SET id_rs=?,id_tarea=? WHERE cod_tar=?",
+                                 (base[1],_nuevo_id_tarea(conn,base[1]),cod))
         cb=self.on_guardado; self.grab_release(); self.destroy()
         self.master.after(50,lambda: cb(cod))
 

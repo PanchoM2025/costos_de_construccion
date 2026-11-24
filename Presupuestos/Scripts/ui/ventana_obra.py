@@ -822,6 +822,17 @@ class VentanaObra(tk.Toplevel):
             rubro = it.get("rubro", "")
             contadores[rubro] = contadores.get(rubro, 0) + 1
             it["item"] = f"{contadores[rubro]:02d}"
+    def _renumerar_rubros(self, items: list):
+        """Rubros numerados 01, 02, … en el orden en que están (al insertar o borrar
+        un rubro, los siguientes corren su número). En una etapa no: sus rubros son
+        los del Original."""
+        if self.es_etapa:
+            return
+        n = 0
+        for it in items:
+            if it.get("es_rubro"):
+                n += 1
+                it["rubro"] = f"{n:02d}"
     def _rubro_vigente(self, items: list, pos: int) -> str:
         for it in reversed(items[:pos]):
             if it.get("rubro"):
@@ -845,6 +856,7 @@ class VentanaObra(tk.Toplevel):
         nuevo.update(dlg.resultado)
         items.insert(pos, nuevo)
         self.obra.items_presupuesto = items
+        self._renumerar_rubros(items)
         self._renumerar_items(items)
         self._item_sel_idx = None
         self._poblar_iz()
@@ -873,9 +885,12 @@ class VentanaObra(tk.Toplevel):
             msg = f"¿Eliminás las {len(descs)} filas seleccionadas?\n\n{lista}"
         ok = messagebox.askyesno("Eliminar filas", msg, parent=self)
         if ok:
+            habia_rubro = any(i < len(items) and items[i].get("es_rubro") for i in indices)
             for i in indices:
                 if i < len(items):
                     items.pop(i)
+            if habia_rubro:
+                self._renumerar_rubros(items)
             self._renumerar_items(items)
             self.obra.items_presupuesto = items
             self._item_sel_idx = None

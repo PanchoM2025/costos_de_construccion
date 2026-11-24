@@ -499,15 +499,86 @@ class TabEjecucion:
 
     def _menu_tarea(self, event):
         iid = self.tbl.identify_row(event.y)
-        if not iid or iid.startswith("rub|") or "|" in iid:
+        if not iid or iid.startswith(("rub|", "tot|")):
+            return
+        clave = iid.rsplit("|", 1)[0] if "|" in iid else iid
+        it = next((i for i in self.ejec["original"]["items"] if i["clave"] == clave), None)
+        m = tk.Menu(self.v, tearoff=0)
+        if "|" in iid:                                   # fila de un insumo
+            if it is None:
+                return
+            cod = self.tbl.item(iid, "values")[1]
+            if any(x["cod_ins"] == cod for x in it.get("insumos") or []):
+                m.add_command(label=f"Quitar {cod} de esta tarea del Original",
+                              command=lambda: self._quitar_insumo_orig(clave, cod))
+            m.add_command(label="Agregar insumo a esta tarea del Original…",
+                          command=lambda: self._agregar_insumo_orig(clave))
+            m.tk_popup(event.x_root, event.y_root)
             return
         if iid not in self.tbl.selection():
             self.tbl.selection_set(iid)
-        m = tk.Menu(self.v, tearoff=0)
         for est in E.ESTADOS:
             m.add_command(label=f"Marcar como {E.ESTADO_TXT[est]}",
                           command=lambda e=est: self._marcar(e))
+        if it is not None and it.get("cod_tar"):
+            m.add_separator()
+            m.add_command(label="Agregar insumo a esta tarea del Original…",
+                          command=lambda: self._agregar_insumo_orig(clave))
+            actual = (it.get("subcontrato") or "").strip().upper()
+            for v in E.variantes_tarea(it["cod_tar"], self.v.maestro["incidencias"]):
+                if v != actual:
+                    m.add_command(
+                        label=f"Original: cambiar a {v or 'Propia'}  ({E.VARIANTE_TXT.get(v, v)})",
+                        command=lambda var=v: self._variante_orig(clave, var))
         m.tk_popup(event.x_root, event.y_root)
+
+    # ── Cambios a mano en el Original ───────────────────────────
+    def _variante_orig(self, clave, variante):
+        it = next(i for i in self.ejec["original"]["items"] if i["clave"] == clave)
+        txt = lambda s: (s or "").strip().upper() or "Propia"
+        if not messagebox.askyesno("Cambiar variante en el Original",
+                f"{clave}  {it['descripcion']}\n\n"
+                f"Pasa de {txt(it.get('subcontrato'))} a {txt(variante)} "
+                f"({E.VARIANTE_TXT.get(variante, variante)}) en el Original.\n\n"
+                "Toma los insumos de ese análisis, con los precios del Original (y los "
+                "actuales de la obra para los que no tenía). Se recalcula su P.U.\n"
+                "No se tocan estados, cantidades ni etapas.", parent=self.v):
+            return
+        antes, desp = E.cambiar_variante_original(
+            self.data, self.ejec, clave, variante, self.v.maestro["incidencias"],
+            self.v._precios or {}, self.v.maestro.get("insumos"))
+        self.refrescar()
+        messagebox.showinfo("Variante del Original",
+            f"{clave}: P.U. $ {_fmt(antes)} → $ {_fmt(desp)}", parent=self.v)
+
+    def _agregar_insumo_orig(self, clave):
+        it = next(i for i in self.ejec["original"]["items"] if i["clave"] == clave)
+        if "insumos" not in it:
+            it["insumos"] = E.insumos_original(it, self.v.maestro["incidencias"],
+                                               self.ejec["original"].get("precios") or {},
+                                               self.v.maestro.get("insumos"))
+        precios = self._precios_iniciales()
+        dlg = _DlgInsumo(self.v, it, self.v.maestro.get("insumos") or {}, precios,
+                         {x["cod_ins"] for x in it["insumos"]})
+        self.v.wait_window(dlg)
+        r = dlg.resultado
+        if not r:
+            return
+        precio = r["precio"] if r["precio"] is not None else (precios.get(r["cod_ins"]) or 0.0)
+        E.agregar_insumo_original(self.data, self.ejec, clave, r["cod_ins"], r["incid"],
+                                  precio, self.v.maestro.get("insumos"))
+        self._abiertos.add(clave)
+        self.refrescar()
+
+    def _quitar_insumo_orig(self, clave, cod):
+        if not messagebox.askyesno("Quitar insumo del Original",
+                f"¿Quitar {cod} de la tarea {clave} del Original?\n\n"
+                "Se recalcula su P.U. No se tocan estados, cantidades ni etapas.",
+                parent=self.v):
+            return
+        E.quitar_insumo_original(self.data, self.ejec, clave, cod)
+        self._abiertos.add(clave)
+        self.refrescar()
 
     def _precios_iniciales(self):
         """Precios del Original + precios actuales de la obra (pestaña 3)."""

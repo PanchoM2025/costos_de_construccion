@@ -214,7 +214,7 @@ def cambios_incidencias(items: list, incidencias: dict, es_original: bool,
         for x in actuales:
             c = x["cod_ins"]
             vistos.add(c)
-            if not es_original and (x.get("mod_incid") or x.get("agregado")):
+            if x.get("agregado") or (not es_original and x.get("mod_incid")):
                 continue
             nuevo = base.get(c, (0.0, ""))[0]
             if abs(nuevo - float(x["incid"] or 0.0)) > 1e-9:
@@ -222,7 +222,7 @@ def cambios_incidencias(items: list, incidencias: dict, es_original: bool,
                             "cod_ins": c, "nombre": x.get("nombre") or cat.get(c, {}).get("nombre", ""),
                             "antes": float(x["incid"] or 0.0), "nuevo": nuevo})
         for c, (q, _u) in base.items():
-            if c not in vistos and q:
+            if c not in vistos and q and c not in it.get("quitados", []):
                 res.append({"clave": it["clave"], "descripcion": it.get("descripcion", ""),
                             "cod_ins": c, "nombre": cat.get(c, {}).get("nombre", ""),
                             "antes": 0.0, "nuevo": q})
@@ -247,7 +247,7 @@ def actualizar_incidencias_items(items: list, incidencias: dict, es_original: bo
         nuevos, cambio = [], False
         for x in actuales:
             c = x["cod_ins"]
-            if not es_original and (x.get("mod_incid") or x.get("agregado")):
+            if x.get("agregado") or (not es_original and x.get("mod_incid")):
                 nuevos.append(x)
                 continue
             if c not in base or not base[c][0]:
@@ -262,7 +262,7 @@ def actualizar_incidencias_items(items: list, incidencias: dict, es_original: bo
             nuevos.append(x)
         presentes = {x["cod_ins"] for x in nuevos}
         for c, (q, u) in base.items():
-            if c in presentes or not q:
+            if c in presentes or not q or c in it.get("quitados", []):
                 continue
             cambio = True
             p = float(precios.get(c) or 0.0)
@@ -281,6 +281,81 @@ def actualizar_incidencias_items(items: list, incidencias: dict, es_original: bo
             recalcular_item(it, (registro_orig or {}).get(it["clave"], it))
         n += 1 if cambio else 0
     return n
+
+
+# ── Cambios a mano en una tarea del Original ─────────────────────────────────
+#  (variante con la que se va a ejecutar, insumos que se agregan o se sacan).
+#  Se marcan para que «Actualizar incidencias del Original» los respete:
+#  agregado=True en el insumo; it["quitados"] = códigos sacados a mano.
+
+def _backup_ejecucion(carpeta_data: Path, motivo: str) -> Path:
+    ruta = ruta_ejecucion(carpeta_data)
+    bak = ruta.with_name(f"ejecucion_antes_{motivo}_{datetime.now():%Y-%m-%d_%H%M}.json")
+    if not bak.exists():
+        bak.write_bytes(ruta.read_bytes())
+    return bak
+
+
+def _recalcular_original(it: dict):
+    if it.get("precio_manual"):
+        return
+    it["pu"] = sum(x["incid"] * x["precio"] for x in it.get("insumos") or [])
+    it["sin_precio"] = [x["cod_ins"] for x in it.get("insumos") or [] if not x["precio"]]
+
+
+def _tarea_original(ejec: dict, clave: str) -> dict:
+    return next(i for i in ejec["original"]["items"] if i["clave"] == clave)
+
+
+def cambiar_variante_original(carpeta_data: Path, ejec: dict, clave: str, variante: str,
+                              incidencias: dict, precios_obra: dict,
+                              catalogo: dict | None = None) -> tuple[float, float]:
+    """Pasa una tarea del Original a otra variante (S/E/T/M o propia) con los insumos
+    de ese análisis. Precios: los del Original; los que no tenía, los actuales de la obra.
+    Devuelve (PU antes, PU después). Deja copia previa de ejecucion.json."""
+    it = _tarea_original(ejec, clave)
+    antes = it["pu"]
+    _backup_ejecucion(carpeta_data, "variante_original")
+    o = ejec["original"]
+    precios = {**(precios_obra or {}), **(o.get("precios") or {})}
+    agregados = [x for x in it.get("insumos") or [] if x.get("agregado")]
+    it["subcontrato"] = variante
+    it.pop("quitados", None)
+    it["precio_manual"] = False
+    it["insumos"] = insumos_original({k: v for k, v in it.items() if k != "insumos"},
+                                     incidencias, precios, catalogo) + agregados
+    _recalcular_original(it)
+    o.setdefault("precios", {}).update({x["cod_ins"]: x["precio"] for x in it["insumos"]
+                                        if x["precio"] and x["cod_ins"] not in o["precios"]})
+    guardar_ejecucion(carpeta_data, ejec)
+    return antes, it["pu"]
+
+
+def agregar_insumo_original(carpeta_data: Path, ejec: dict, clave: str, cod_ins: str,
+                            incid: float, precio: float, catalogo: dict | None = None):
+    it = _tarea_original(ejec, clave)
+    _backup_ejecucion(carpeta_data, "insumos_original")
+    c = (catalogo or {}).get(cod_ins, {})
+    it.setdefault("insumos", [])
+    it["insumos"] = [x for x in it["insumos"] if x["cod_ins"] != cod_ins]
+    it["insumos"].append({"cod_ins": cod_ins, "nombre": c.get("nombre", ""),
+                          "unidad": c.get("unidad", ""), "incid": float(incid),
+                          "precio": float(precio or 0.0), "agregado": True})
+    if cod_ins in it.get("quitados", []):
+        it["quitados"].remove(cod_ins)
+    _recalcular_original(it)
+    guardar_ejecucion(carpeta_data, ejec)
+
+
+def quitar_insumo_original(carpeta_data: Path, ejec: dict, clave: str, cod_ins: str):
+    it = _tarea_original(ejec, clave)
+    _backup_ejecucion(carpeta_data, "insumos_original")
+    x = next((y for y in it.get("insumos") or [] if y["cod_ins"] == cod_ins), None)
+    it["insumos"] = [y for y in it.get("insumos") or [] if y["cod_ins"] != cod_ins]
+    if x is not None and not x.get("agregado"):
+        it.setdefault("quitados", []).append(cod_ins)
+    _recalcular_original(it)
+    guardar_ejecucion(carpeta_data, ejec)
 
 
 def actualizar_incidencias_original(carpeta_data: Path, ejec: dict, incidencias: dict,
