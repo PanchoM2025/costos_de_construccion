@@ -128,6 +128,85 @@ def definir_original(carpeta_data: Path, ruta_version: Path, incidencias: dict,
     return ejec
 
 
+def _norm(s: str) -> str:
+    return " ".join((s or "").lower().replace(".", " ").split())
+
+
+def mapa_claves(viejo: dict, nuevo: dict) -> dict:
+    """{clave vieja: clave nueva} entre dos Originales: la misma tarea es la que tiene
+    igual clave y código de tarea, o (si se renumeró) igual código y descripción."""
+    nuevas = {i["clave"]: i for i in nuevo["original"]["items"]}
+    usadas, mapa = set(), {}
+    pend = []
+    for i in viejo["original"]["items"]:
+        n = nuevas.get(i["clave"])
+        if n and n.get("cod_tar") == i.get("cod_tar") and \
+                _norm(n.get("descripcion")) == _norm(i.get("descripcion")):
+            mapa[i["clave"]] = i["clave"]
+            usadas.add(i["clave"])
+        else:
+            pend.append(i)
+    for i in pend:
+        cands = [n for n in nuevo["original"]["items"] if n["clave"] not in usadas
+                 and n.get("cod_tar") == i.get("cod_tar")
+                 and _norm(n.get("descripcion")) == _norm(i.get("descripcion"))]
+        if not cands:   # cambió la descripción: alcanza con la misma clave y código
+            cands = [n for n in nuevo["original"]["items"] if n["clave"] == i["clave"]
+                     and n["clave"] not in usadas and n.get("cod_tar") == i.get("cod_tar")]
+        if len(cands) == 1:
+            mapa[i["clave"]] = cands[0]["clave"]
+            usadas.add(cands[0]["clave"])
+    return mapa
+
+
+def redefinir_original(carpeta_data: Path, ruta_version: Path, incidencias: dict,
+                       catalogo: dict | None = None) -> tuple[dict, dict]:
+    """Como definir_original, pero si ya había un Original conserva lo hecho:
+    - los estados de las tareas que siguen (aunque haya cambiado su clave);
+    - los adicionales;
+    - las etapas y sus variantes pasan a las claves nuevas.
+    Devuelve (ejec, resumen) con resumen = {mapa, sin_par (claves viejas que no
+    están en el nuevo), etapas (archivos actualizados), backup}."""
+    viejo = cargar_ejecucion(carpeta_data)
+    bak = None
+    if viejo:
+        bak = _backup_ejecucion(carpeta_data, "redefinir")
+    ejec = definir_original(carpeta_data, ruta_version, incidencias, catalogo)
+    resumen = {"mapa": {}, "sin_par": [], "etapas": [], "backup": bak}
+    if not viejo:
+        return ejec, resumen
+    mapa = mapa_claves(viejo, ejec)
+    resumen["mapa"] = {v: n for v, n in mapa.items() if v != n}
+    resumen["sin_par"] = [i["clave"] for i in viejo["original"]["items"] if i["clave"] not in mapa]
+    for vieja, est in (viejo.get("estados") or {}).items():
+        if vieja in mapa:
+            ejec["estados"][mapa[vieja]] = est
+        elif es_adicional(vieja):
+            ejec["estados"][vieja] = est
+    ejec["adicionales"] = viejo.get("adicionales", [])
+    guardar_ejecucion(carpeta_data, ejec)
+    if resumen["mapa"]:
+        rubros = {i["clave"]: i["rubro"] for i in ejec["original"]["items"]}
+        for p in sorted(Path(carpeta_data).glob("etapa*.json")):
+            if not (_RE_ETAPA.search(p.name) or _RE_VARIANTE.search(p.name)):
+                continue
+            with open(p, encoding="utf-8") as f:
+                d = json.load(f)
+            cambio = False
+            for i in d.get("items", []):
+                n = resumen["mapa"].get(i["clave"])
+                if n:
+                    i["clave"], i["rubro"] = n, rubros.get(n, i.get("rubro"))
+                    cambio = True
+            if cambio:
+                p.with_name(p.stem + f"_antes_redefinir_{datetime.now():%Y-%m-%d_%H%M}.json") \
+                    .write_bytes(p.read_bytes())
+                with open(p, "w", encoding="utf-8") as f:
+                    json.dump(d, f, ensure_ascii=False, indent=2)
+                resumen["etapas"].append(p.name)
+    return ejec, resumen
+
+
 def cambios_precios_original(ejec: dict, precios: dict, incidencias: dict,
                              catalogo: dict | None = None) -> list:
     """Insumos de las tareas del Original cuyo precio difiere del actual de la obra:

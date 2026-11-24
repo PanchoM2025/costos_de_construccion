@@ -379,24 +379,34 @@ class TabEjecucion:
             n = len(E.listar_etapas(self.data))
             msg = (f"Ya hay un Original definido ({self.ejec['original']['archivo']})"
                    + (f" y {n} etapa(s) cargadas" if n else "") + ".\n\n"
-                   "Si lo redefinís se reinician los estados de todas las tareas"
-                   + (" y las etapas existentes pueden dejar de coincidir con las tareas"
-                      if n else "") + ".\n\n¿Continuar?")
+                   "Al redefinirlo se toman las tareas, cantidades, insumos y precios de la "
+                   "versión que elijas. Se conservan los estados de las tareas que siguen "
+                   "y los adicionales; si cambió la numeración, las etapas pasan a las "
+                   "claves nuevas.\n\nLos cambios hechos a mano en el Original (variante, "
+                   "insumos) se pierden.\n\n¿Continuar?")
             if not messagebox.askyesno("Redefinir Original", msg, icon="warning", parent=self.v):
                 return
         dlg = _DlgElegirVersion(self.v, jsons, self.obra.version)
         self.v.wait_window(dlg)
         if not dlg.ruta:
             return
-        self.ejec = E.definir_original(self.data, dlg.ruta, self.v.maestro["incidencias"],
-                                       self.v.maestro.get("insumos"))
+        self.ejec, res = E.redefinir_original(self.data, dlg.ruta, self.v.maestro["incidencias"],
+                                              self.v.maestro.get("insumos"))
         falt = sum(1 for i in self.ejec["original"]["items"] if i["sin_precio"])
+        n_est = sum(1 for v in self.ejec["estados"].values() if v != "a_realizar")
         self.refrescar()
-        messagebox.showinfo("Original definido",
-            f"Original: {dlg.ruta.name}\n{len(self.ejec['original']['items'])} tareas, "
-            "todas en «A realizar»."
-            + (f"\n\n⚠ {falt} tareas tienen insumos sin precio en esa versión." if falt else ""),
-            parent=self.v)
+        cambios = list(res["mapa"].items())
+        txt = (f"Original: {dlg.ruta.name}\n{len(self.ejec['original']['items'])} tareas"
+               + (f", {n_est} conservan su estado." if n_est else ", todas en «A realizar».")
+               + ("\n\nClaves que cambiaron: "
+                  + ", ".join(f"{a}→{b}" for a, b in cambios[:12])
+                  + ("…" if len(cambios) > 12 else "") if cambios else "")
+               + (f"\nEtapas actualizadas: {', '.join(res['etapas'])}" if res["etapas"] else "")
+               + (f"\n\n⚠ Ya no están en el Original: {', '.join(res['sin_par'])} "
+                  "(si alguna etapa las usa, revisala)." if res["sin_par"] else "")
+               + (f"\n\n⚠ {falt} tareas tienen insumos sin precio en esa versión." if falt else "")
+               + (f"\n\nCopia previa: {res['backup'].name}" if res["backup"] else ""))
+        messagebox.showinfo("Original definido", txt, parent=self.v)
 
     def _actualizar_precios_orig(self):
         """Pasa al Original los precios actuales de la obra (pestaña 3) sin tocar
