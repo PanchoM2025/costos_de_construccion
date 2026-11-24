@@ -192,6 +192,16 @@ class ObraEtapa(Obra):
                 return i["clave"]
         return libres[0]["clave"] if libres else ""
 
+    def subcontrato_original(self, it: dict):
+        """Variante que tiene en el Original la tarea a la que se vincula la fila
+        (la primera libre con ese código); None si no está en el Original."""
+        usadas = {i["clave"] for i in self.items_presupuesto
+                  if not i.get("es_rubro") and i.get("clave")}
+        for i in self.ejec["original"]["items"]:
+            if i.get("cod_tar") == it.get("cod_tar") and i["clave"] not in usadas:
+                return (i.get("subcontrato") or "").strip().upper()
+        return None
+
     def saldo_para(self, it: dict) -> float:
         """Cantidad propuesta para una fila nueva vinculada a una tarea del Original:
         su saldo (Original − lo ejecutado en las otras etapas)."""

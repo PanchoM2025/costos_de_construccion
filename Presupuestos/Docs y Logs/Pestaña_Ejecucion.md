@@ -13,6 +13,9 @@ Al abrir una obra se elige qué abrir:
   - **«Guardar etapa»** escribe en `etapaNN.json` (o en su variante). Si alguna tarea está en otra variante (S/E/T) que la del Original, ofrece guardarla como nueva Variante y lista cuáles son.
   - Una tarea agregada en «2. Tareas» toma la clave del Original si es la misma tarea. Si no está en el Original, queda como **adicional** (`A01`…).
   - Un precio cambiado en «3. Insumos y precios» se aplica a todas las tareas de la etapa. Los que no se tocan conservan el precio que tenía cada tarea.
+  - Al vincular en «2. Tareas» una tarea que está en el Original, toma **la variante del Original** y su **saldo** como cantidad (salvo que la variante se elija a mano en la columna Subc.).
+  - **«Actualizar incidencias»** trae a las tareas de la etapa las incidencias actuales de la base de la obra (respeta las cambiadas a mano, los insumos agregados, las filas «solo insumos» y las tareas con precio directo). Después hay que «Guardar etapa».
+  - **«Exportar Excel»** de la pestaña 4 genera las hojas «Presupuesto» (con los insumos de cada tarea, agrupados) e «Insumos».
   - **«Detalle de etapa…»** abre el editor de siempre (Finaliza, incidencias por tarea, insumos agregados, variantes) con lo que hay en pantalla. Si se guarda ahí, la ventana se recarga.
 
 Código: `Scripts/ui/dialogo_etapas.py` (pantallas) y `Scripts/core/obra_etapa.py` (etapa ↔ obra).
@@ -28,6 +31,7 @@ Código: `Scripts/ui/dialogo_etapas.py` (pantallas) y `Scripts/core/obra_etapa.p
 
 1. **Definir el Original**: primero «Guardar obra»; después **«Definir Original…»** y elegís la versión contratada. Redefinirlo reinicia los estados.
    - **«Actualizar precios del Original…»**: pasa al Original los precios actuales de la obra (pestaña 3) **sin tocar estados ni etapas**. Muestra qué insumos cambian y permite completar solo los que no tenían precio (No) o actualizar todos (Sí). Recalcula el PU de las tareas (las de precio manual quedan igual) y deja copia previa `ejecucion_antes_precios_<fecha>.json`.
+   - **«Actualizar incidencias del Original…»**: si después de definirlo se corrigieron incidencias en la base de la obra, las pasa al Original (con sus precios) y recalcula el PU, **sin tocar estados, cantidades ni etapas**. Muestra antes qué cambia y deja copia `ejecucion_antes_incidencias_<fecha>.json`.
 2. **Marcar tareas**: seleccionás tareas y usás **«Marcar selección como»** (o clic derecho). La tabla muestra, para cada tarea, el Original, lo **Ejecutado** (cantidad), el **$ Ejecutado** (lo gastado, sumado entre etapas), el **Saldo** y el **Estado**.
    - Cada tarea **se despliega** (clic en la descripción o en ▸) y muestra **por insumo** lo previsto en el Original, lo ejecutado en las etapas y el **saldo**. En amarillo, lo que falta; en rojo, lo que se usó de más o no estaba previsto. Si a una tarea con avance le faltan insumos, muestra «[faltan N insumo(s)]».
    - El filtro **«Pendientes (lo que falta)»** muestra solo las tareas no Realizadas con algo por hacer, sin desplegar; al desplegar una tarea se ven solo los insumos que faltan.

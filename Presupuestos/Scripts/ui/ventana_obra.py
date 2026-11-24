@@ -141,6 +141,10 @@ class VentanaObra(tk.Toplevel):
                       font=FUENTE_B, relief="flat", padx=14, pady=5,
                       cursor="hand2", command=self._detalle_etapa
                       ).pack(side="right", padx=4)
+            tk.Button(bar, text="Actualizar incidencias", bg="#555", fg="white",
+                      font=FUENTE_S, relief="flat", padx=10, pady=5,
+                      cursor="hand2", command=self._actualizar_incid_etapa
+                      ).pack(side="right", padx=4)
         self.lbl_st = tk.Label(bar, text="", bg="#e0e0e0",
                                fg="#444", font=FUENTE_S, anchor="w")
         self.lbl_st.pack(side="left", padx=12)
@@ -629,16 +633,24 @@ class VentanaObra(tk.Toplevel):
         it["unidad"]      = it.get("unidad") or t["unidad"]
         it["rubro_std"]   = t["rubro"]
         it["subcontrato"] = subcont
-        self._proponer_saldo(it)
+        self._proponer_saldo(it, variante_elegida=cod in cache)
         self._refrescar_der_sel(cod)
         self._poblar_iz()
         self.tbl_iz.item(str(self._item_sel_idx), tags=("sel",))
         self.tbl_iz.see(str(self._item_sel_idx))
         self._actualizar_st()
-    def _proponer_saldo(self, it):
-        """Etapa: fila nueva vinculada a una tarea del Original y sin cantidad →
-        se propone el saldo de esa tarea."""
-        if self.es_etapa and not it.get("clave") and not it.get("cantidad"):
+    def _proponer_saldo(self, it, variante_elegida=False):
+        """Etapa: fila nueva vinculada a una tarea del Original →
+        - toma la variante (S/E/T/M…) que tiene en el Original, salvo que se haya
+          elegido a mano en la columna Subc. (si no, la etapa no se puede guardar);
+        - sin cantidad: se propone el saldo de esa tarea."""
+        if not self.es_etapa or it.get("clave"):
+            return
+        if not variante_elegida:
+            sub = self.obra.subcontrato_original(it)
+            if sub is not None:
+                it["subcontrato"] = sub
+        if not it.get("cantidad"):
             it["cantidad"] = self.obra.saldo_para(it)
     def _refrescar_der_sel(self, cod):
         for iid in self.tbl_der.get_children():
@@ -1366,15 +1378,20 @@ class VentanaObra(tk.Toplevel):
             self._ppto_expandido.add(iid)
         self._cargar_presupuesto()
     def _exportar_presupuesto(self):
+        """Exporta la pestaña 4 a Excel:
+        - hoja «Presupuesto»: como en pantalla (P. Insumo / P. Parcial / Total), con
+          los insumos de cada tarea debajo (agrupados: se pliegan con el botón «-»);
+        - hoja «Insumos»: el total de cada insumo de la obra o etapa."""
         from tkinter import filedialog
         import openpyxl
-        from openpyxl.styles import (Font, PatternFill, Alignment,
-                                     Border, Side, numbers)
+        from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+        nombre = getattr(self.obra, "nombre_etapa", "") if self.es_etapa else ""
+        sufijo = ("_" + nombre.split("  ")[0].replace(" ", "_")) if nombre else ""
         ruta = filedialog.asksaveasfilename(
             parent=self,
             title="Exportar Presupuesto",
             initialdir=str(self.obra.carpeta),
-            initialfile=f"Presupuesto_{self.obra.numero}_{self.obra.nombre}.xlsx",
+            initialfile=f"Presupuesto_{self.obra.numero}_{self.obra.nombre}{sufijo}.xlsx",
             defaultextension=".xlsx",
             filetypes=[("Excel", "*.xlsx"), ("Todos", "*.*")],
         )
@@ -1383,107 +1400,122 @@ class VentanaObra(tk.Toplevel):
         try:
             items       = getattr(self.obra, "items_presupuesto", [])
             incidencias = self.maestro["incidencias"]
+            cat         = self.maestro["insumos"]
             precios     = self._precios
             wb = openpyxl.Workbook()
             ws = wb.active
             ws.title = "Presupuesto"
-            # Estilos
-            COLOR_H  = "1A3A5C"
-            COLOR_S  = "2A6099"
-            COLOR_IT = "FFFFFF"
-            COLOR_A  = "F5F5F5"
-            COLOR_T  = "1D7A4A"
-            ft_hdr   = Font(name="Segoe UI", bold=True, color="FFFFFF", size=10)
-            ft_rub   = Font(name="Segoe UI", bold=True, color="FFFFFF", size=10)
-            ft_tar   = Font(name="Segoe UI", size=10)
-            ft_tot   = Font(name="Segoe UI", bold=True, color="FFFFFF", size=10)
-            fill_hdr = PatternFill("solid", fgColor=COLOR_H)
-            fill_rub = PatternFill("solid", fgColor=COLOR_H)
-            fill_sec = PatternFill("solid", fgColor=COLOR_S)
-            fill_alt = PatternFill("solid", fgColor="EEF4FB")
-            fill_tot = PatternFill("solid", fgColor=COLOR_T)
-            al_c     = Alignment(horizontal="center", vertical="center")
-            al_l     = Alignment(horizontal="left",   vertical="center", wrap_text=True)
-            al_r     = Alignment(horizontal="right",  vertical="center")
-            thin     = Side(style="thin", color="CCCCCC")
-            brd      = Border(bottom=thin)
-            fmt_num  = '#,##0.00'
-            fmt_mon  = '"$"#,##0.00'
-            # Cabecera
-            headers = ["Rubro", "Ítem", "Descripción", "Unidad",
-                       "Cantidad", "P. Unit.", "Total"]
-            widths  = [8, 8, 55, 10, 12, 14, 14]
-            cols    = ["A","B","C","D","E","F","G"]
-            for i, (h, w, c) in enumerate(zip(headers, widths, cols), 1):
-                cell = ws.cell(row=1, column=i, value=h)
-                cell.font      = ft_hdr
-                cell.fill      = fill_hdr
-                cell.alignment = al_c
-                ws.column_dimensions[c].width = w
+            ft_hdr  = Font(name="Segoe UI", bold=True, color="FFFFFF", size=10)
+            ft_tar  = Font(name="Segoe UI", size=10)
+            ft_ins  = Font(name="Segoe UI", size=9, color="1A3A5C")
+            ft_solo = Font(name="Segoe UI", size=10, color="5B2C83")
+            fill_h  = PatternFill("solid", fgColor="1A3A5C")
+            fill_t  = PatternFill("solid", fgColor="1D7A4A")
+            fill_i  = PatternFill("solid", fgColor="EEF4FB")
+            fill_s  = PatternFill("solid", fgColor="EDE4F5")
+            al_c = Alignment(horizontal="center", vertical="center")
+            al_l = Alignment(horizontal="left", vertical="center", wrap_text=True)
+            al_r = Alignment(horizontal="right", vertical="center")
+            brd  = Border(bottom=Side(style="thin", color="CCCCCC"))
+            f_q, f_p, f_t = '#,##0.00', '"$"#,##0.00', '"$"#,##0'
+            headers = ["Rubro", "Ítem", "Descripción", "Unidad", "Cantidad",
+                       "P. Insumo", "P. Parcial", "Total"]
+            for i, (h, w) in enumerate(zip(headers, [8, 8, 55, 9, 12, 14, 14, 16]), 1):
+                c = ws.cell(row=1, column=i, value=h)
+                c.font, c.fill, c.alignment = ft_hdr, fill_h, al_c
+                ws.column_dimensions[c.column_letter].width = w
             ws.row_dimensions[1].height = 22
-            row = 2
-            total_general = 0.0
-            i_tar = 0
+            ws.sheet_properties.outlinePr.summaryBelow = False
+
+            def fila(r, vals, fmts, font, fill=None, nivel=0):
+                alns = [al_c, al_c, al_l, al_c, al_r, al_r, al_r, al_r]
+                for ci, (v, fm, al) in enumerate(zip(vals, fmts, alns), 1):
+                    c = ws.cell(row=r, column=ci, value=v)
+                    c.font, c.alignment, c.border = font, al, brd
+                    if fill:
+                        c.fill = fill
+                    if fm and v is not None:
+                        c.number_format = fm
+                if nivel:
+                    ws.row_dimensions[r].outlineLevel = nivel
+
+            row, total_general = 2, 0.0
             for idx, it in enumerate(items):
                 if it.get("es_rubro"):
-                    desc = it.get("descripcion", "")
-                    ws.merge_cells(f"A{row}:G{row}")
-                    cell = ws.cell(row=row, column=1,
-                                   value=f"  {it.get('rubro','')}  —  {desc}")
-                    cell.font      = ft_rub
-                    cell.fill      = fill_rub
-                    cell.alignment = al_l
-                    ws.row_dimensions[row].height = 18
+                    ws.merge_cells(f"A{row}:H{row}")
+                    c = ws.cell(row=row, column=1,
+                                value=f"  {it.get('rubro', '')}  —  {it.get('descripcion', '')}")
+                    c.font, c.fill, c.alignment = ft_hdr, fill_h, al_l
                     row += 1
                     continue
-                cod_tar  = it.get("cod_tar", "")
-                subcont  = (it.get("subcontrato") or "").strip().upper()
-                cant     = it.get("cantidad") or 0.0
-                desc     = it.get("descripcion", "")
-                unidad   = it.get("unidad", "")
-                rub      = it.get("rubro", "")
-                item_num = it.get("item", "")
-                lista_inc  = self.obra.incidencias_item(it, incidencias)
-                precio_unit = (self._precios_tarea.get(idx) or
-                               sum((precios.get(inc["cod_ins"], 0.0) or 0.0) * inc["cantidad"]
-                                   for inc in lista_inc))
-                total_tar = precio_unit * cant
-                total_general += total_tar
-                fill_row = PatternFill("solid", fgColor=(COLOR_IT if i_tar % 2 == 0 else "F5F5F5"))
-                vals = [rub, item_num, desc, unidad,
-                        cant if cant else None,
-                        precio_unit if precio_unit else None,
-                        total_tar if precio_unit else None]
-                fmts = [None, None, None, None, fmt_num, fmt_mon, fmt_mon]
-                alns = [al_c, al_c, al_l, al_c, al_r, al_r, al_r]
-                for ci, (v, fmt, aln) in enumerate(zip(vals, fmts, alns), 1):
-                    cell = ws.cell(row=row, column=ci, value=v)
-                    cell.font      = ft_tar
-                    cell.fill      = fill_row
-                    cell.alignment = aln
-                    cell.border    = brd
-                    if fmt and v is not None:
-                        cell.number_format = fmt
-                ws.row_dimensions[row].height = 16
+                cant = it.get("cantidad") or 0.0
+                lista = [] if self._precios_tarea.get(idx) else \
+                    self.obra.incidencias_item(it, incidencias)
+                pu = self._precios_tarea.get(idx) or \
+                    sum((precios.get(x["cod_ins"], 0.0) or 0.0) * x["cantidad"] for x in lista)
+                total_general += pu * cant
+                desc = it.get("descripcion", "")
+                solo = it.get("solo_insumos")
+                if solo:
+                    desc += "   [solo insumos · no suma cantidad]"
+                fila(row, [it.get("rubro", ""), it.get("item", ""), desc, it.get("unidad", ""),
+                           cant or None, None, pu or None, (pu * cant) or None],
+                     [None, None, None, None, f_q, None, f_t, f_t],
+                     ft_solo if solo else ft_tar, fill_s if solo else None)
                 row += 1
-                i_tar += 1
-            # Total general
-            ws.merge_cells(f"A{row}:F{row}")
-            cell = ws.cell(row=row, column=1, value="TOTAL GENERAL")
-            cell.font      = ft_tot
-            cell.fill      = fill_tot
-            cell.alignment = al_r
-            cell = ws.cell(row=row, column=7, value=total_general)
-            cell.font          = ft_tot
-            cell.fill          = fill_tot
-            cell.alignment     = al_r
-            cell.number_format = fmt_mon
-            ws.row_dimensions[row].height = 20
-            # Freeze header
+                for x in lista:
+                    p = precios.get(x["cod_ins"], 0.0) or 0.0
+                    fila(row, ["", "", "    " + cat.get(x["cod_ins"], {}).get("nombre", x["cod_ins"]),
+                               x.get("unidad", "") or cat.get(x["cod_ins"], {}).get("unidad", ""),
+                               x["cantidad"], p or None, (p * x["cantidad"]) or None,
+                               (p * x["cantidad"] * cant) or None],
+                         [None, None, None, None, f_q, f_p, f_t, f_t], ft_ins, fill_i, nivel=1)
+                    row += 1
+            ws.merge_cells(f"A{row}:G{row}")
+            c = ws.cell(row=row, column=1, value="TOTAL GENERAL")
+            c.font, c.fill, c.alignment = ft_hdr, fill_t, al_r
+            c = ws.cell(row=row, column=8, value=total_general)
+            c.font, c.fill, c.alignment, c.number_format = ft_hdr, fill_t, al_r, f_t
             ws.freeze_panes = "A2"
+
+            # ── Hoja Insumos: total de cada insumo ────────────────────────
+            wi = wb.create_sheet("Insumos")
+            for i, (h, w) in enumerate(zip(["Código", "Insumo", "Unidad", "Cantidad",
+                                            "P. Unit.", "Total"], [10, 50, 9, 14, 14, 16]), 1):
+                c = wi.cell(row=1, column=i, value=h)
+                c.font, c.fill, c.alignment = ft_hdr, fill_h, al_c
+                wi.column_dimensions[c.column_letter].width = w
+            r, tot = 2, 0.0
+            for cod, d in sorted(self.obra.calcular_insumos(incidencias).items()):
+                p = precios.get(cod, 0.0) or 0.0
+                q = d["cantidad_total"]
+                tot += p * q
+                vals = [cod, cat.get(cod, {}).get("nombre", cod),
+                        d.get("unidad") or cat.get(cod, {}).get("unidad", ""),
+                        q, p or None, (p * q) or None]
+                for ci, (v, fm) in enumerate(zip(vals, [None, None, None, f_q, f_p, f_t]), 1):
+                    c = wi.cell(row=r, column=ci, value=v)
+                    c.font, c.border = ft_tar, brd
+                    if fm and v is not None:
+                        c.number_format = fm
+                        c.alignment = al_r
+                r += 1
+            wi.merge_cells(f"A{r}:E{r}")
+            c = wi.cell(row=r, column=1, value="TOTAL INSUMOS")
+            c.font, c.fill, c.alignment = ft_hdr, fill_t, al_r
+            c = wi.cell(row=r, column=6, value=tot)
+            c.font, c.fill, c.alignment, c.number_format = ft_hdr, fill_t, al_r, f_t
+            wi.freeze_panes = "A2"
             wb.save(ruta)
+            dif = abs(tot - total_general) > 1
             messagebox.showinfo("Exportado",
-                f"Presupuesto exportado:\n{Path(ruta).name}", parent=self)
+                f"Presupuesto exportado:\n{Path(ruta).name}\n\nHojas: Presupuesto e Insumos."
+                + ("\n\nLa hoja Insumos no incluye las tareas con precio directo "
+                   "(sin insumos), por eso su total es menor." if dif else ""),
+                parent=self)
+        except PermissionError:
+            messagebox.showerror("Archivo en uso", "Cerralo en Excel y volvé a intentar.",
+                                 parent=self)
         except Exception as e:
             messagebox.showerror("Error al exportar", str(e), parent=self)
     def _editar_precio_tarea(self, event=None):
@@ -1879,6 +1911,43 @@ class VentanaObra(tk.Toplevel):
         self._poblar_iz()
         self._on_tab_switch(self._tab_activo)
         self._actualizar_st()
+
+    def _actualizar_incid_etapa(self):
+        """Trae a las tareas de la etapa las incidencias actuales de la base de la obra.
+        Respeta los insumos cambiados a mano y los agregados; no toca filas «solo
+        insumos» ni tareas con precio directo. Queda en pantalla hasta «Guardar etapa»."""
+        from core import etapas as E
+        from ui.tab_ejecucion import texto_cambios_incidencias
+        inc, cat = self.maestro["incidencias"], self.maestro.get("insumos")
+        # Solo las filas que usan su propia lista de insumos (no las cambiadas de tarea)
+        filas = [it for it in self.obra.items_presupuesto
+                 if not it.get("es_rubro") and "insumos" in it and it.get("clave")
+                 and it.get("_ins_de") == E.cod_incidencias(it.get("cod_tar", ""),
+                                                             it.get("subcontrato", ""))]
+        for it in filas:                    # el precio directo vive en precio_manual
+            it["pu_manual"] = it.get("precio_manual") or None
+        cambios = E.cambios_incidencias(filas, inc, False, cat)
+        if not cambios:
+            messagebox.showinfo("Incidencias de la etapa",
+                "Las incidencias de la etapa ya coinciden con la base de la obra.",
+                parent=self)
+            return
+        if not messagebox.askokcancel("Actualizar incidencias de la etapa",
+                texto_cambios_incidencias(cambios)
+                + "\n\nNo se tocan los insumos cambiados a mano ni los agregados.\n"
+                  "Queda en pantalla: después apretá «Guardar etapa». ¿Actualizar?",
+                parent=self):
+            return
+        precios = {**self.obra._precios_obra, **self._precios}
+        n = E.actualizar_incidencias_items(filas, inc, False, precios, cat,
+                                           E.registro(self.obra.ejec))
+        for it in filas:                    # insumos nuevos: que tengan precio en la pestaña 3
+            for x in it.get("insumos") or []:
+                if x.get("precio") and not self._precios.get(x["cod_ins"]):
+                    self._precios[x["cod_ins"]] = x["precio"]
+        self._on_tab_switch(self._tab_activo)
+        self.lbl_st.config(text=f"  {n} tareas con incidencias actualizadas. "
+                                "Falta «Guardar etapa».")
 
     def _detalle_etapa(self):
         """Abre el editor de la etapa (Finaliza, incidencias por tarea, variantes)

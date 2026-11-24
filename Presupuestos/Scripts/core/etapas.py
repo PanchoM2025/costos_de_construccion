@@ -175,6 +175,129 @@ def actualizar_precios_original(carpeta_data: Path, ejec: dict, nuevos: dict,
     return bak
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+#  Actualizar incidencias desde la base de la obra
+#  El Original y las etapas congelan los insumos de cada tarea. Si después se
+#  corrigen incidencias en la BaseParticular, esto las vuelve a traer.
+#  En las etapas se respetan los insumos cambiados a mano (mod_incid) y los
+#  agregados; las filas "solo insumos" no se tocan.
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _analisis(it: dict, incidencias: dict) -> dict:
+    """{cod_ins: (incidencia, unidad)} del análisis actual de la tarea."""
+    return {x["cod_ins"]: (float(x["cantidad"] or 0.0), x.get("unidad", ""))
+            for x in incidencias.get(cod_incidencias(it.get("cod_tar", ""),
+                                                     it.get("subcontrato", "")), [])}
+
+
+def _tocable(it: dict, es_original: bool) -> bool:
+    if not it.get("cod_tar"):
+        return False
+    if es_original:
+        return not it.get("precio_manual")
+    return not it.get("solo_insumos") and not it.get("pu_manual")
+
+
+def cambios_incidencias(items: list, incidencias: dict, es_original: bool,
+                        catalogo: dict | None = None, precios: dict | None = None) -> list:
+    """[{clave, descripcion, cod_ins, nombre, antes, nuevo}] de las tareas cuyas
+    incidencias difieren del análisis actual (antes 0 = entra, nuevo 0 = sale)."""
+    cat = catalogo or {}
+    res = []
+    for it in items:
+        if not _tocable(it, es_original):
+            continue
+        base = _analisis(it, incidencias)
+        actuales = (insumos_original(it, incidencias, precios or {}, cat) if es_original
+                    else it.get("insumos") or [])
+        vistos = set()
+        for x in actuales:
+            c = x["cod_ins"]
+            vistos.add(c)
+            if not es_original and (x.get("mod_incid") or x.get("agregado")):
+                continue
+            nuevo = base.get(c, (0.0, ""))[0]
+            if abs(nuevo - float(x["incid"] or 0.0)) > 1e-9:
+                res.append({"clave": it["clave"], "descripcion": it.get("descripcion", ""),
+                            "cod_ins": c, "nombre": x.get("nombre") or cat.get(c, {}).get("nombre", ""),
+                            "antes": float(x["incid"] or 0.0), "nuevo": nuevo})
+        for c, (q, _u) in base.items():
+            if c not in vistos and q:
+                res.append({"clave": it["clave"], "descripcion": it.get("descripcion", ""),
+                            "cod_ins": c, "nombre": cat.get(c, {}).get("nombre", ""),
+                            "antes": 0.0, "nuevo": q})
+    return res
+
+
+def actualizar_incidencias_items(items: list, incidencias: dict, es_original: bool,
+                                 precios: dict, catalogo: dict | None = None,
+                                 registro_orig: dict | None = None) -> int:
+    """Aplica el análisis actual a los insumos de las tareas y recalcula su PU.
+    precios: para los insumos que entran nuevos. Devuelve cuántas tareas cambiaron."""
+    cat = catalogo or {}
+    n = 0
+    for it in items:
+        if not _tocable(it, es_original):
+            continue
+        base = _analisis(it, incidencias)
+        if es_original:
+            actuales = insumos_original(it, incidencias, precios, cat)
+        else:
+            actuales = it.get("insumos") or []
+        nuevos, cambio = [], False
+        for x in actuales:
+            c = x["cod_ins"]
+            if not es_original and (x.get("mod_incid") or x.get("agregado")):
+                nuevos.append(x)
+                continue
+            if c not in base or not base[c][0]:
+                cambio = True                       # ya no está en el análisis
+                continue
+            q = base[c][0]
+            if abs(q - float(x["incid"] or 0.0)) > 1e-9:
+                cambio = True
+                x["incid"] = q
+                if not es_original:
+                    x["incid_base"] = q
+            nuevos.append(x)
+        presentes = {x["cod_ins"] for x in nuevos}
+        for c, (q, u) in base.items():
+            if c in presentes or not q:
+                continue
+            cambio = True
+            p = float(precios.get(c) or 0.0)
+            x = {"cod_ins": c, "nombre": cat.get(c, {}).get("nombre", ""),
+                 "unidad": u or cat.get(c, {}).get("unidad", ""), "incid": q, "precio": p}
+            if not es_original:
+                x.update(incid_base=q, precio_base=p, mod_incid=False, mod_precio=False)
+            nuevos.append(x)
+        if not cambio and "insumos" in it:
+            continue
+        it["insumos"] = nuevos
+        if es_original:
+            it["pu"] = sum(x["incid"] * x["precio"] for x in nuevos)
+            it["sin_precio"] = [x["cod_ins"] for x in nuevos if not x["precio"]]
+        else:
+            recalcular_item(it, (registro_orig or {}).get(it["clave"], it))
+        n += 1 if cambio else 0
+    return n
+
+
+def actualizar_incidencias_original(carpeta_data: Path, ejec: dict, incidencias: dict,
+                                    catalogo: dict | None = None) -> tuple[Path, int]:
+    """Trae al Original las incidencias actuales de la BaseParticular, con sus precios.
+    No toca estados, cantidades ni etapas. Deja copia previa de ejecucion.json."""
+    ruta = ruta_ejecucion(carpeta_data)
+    bak = ruta.with_name(f"ejecucion_antes_incidencias_{datetime.now():%Y-%m-%d_%H%M}.json")
+    bak.write_bytes(ruta.read_bytes())
+    o = ejec["original"]
+    n = actualizar_incidencias_items(o["items"], incidencias, True, o.get("precios") or {},
+                                     catalogo)
+    o["incidencias_actualizadas"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+    guardar_ejecucion(carpeta_data, ejec)
+    return bak, n
+
+
 def insumos_original(it: dict, incidencias: dict, precios: dict,
                      catalogo: dict | None = None) -> list:
     """Insumos previstos de una tarea del Original: [{cod_ins, nombre, unidad, incid,

@@ -43,6 +43,21 @@ def _parse_num(s: str):
     return float(s)
 
 
+def texto_cambios_incidencias(cambios: list, n: int = 18) -> str:
+    """Lista legible de E.cambios_incidencias(): tarea, insumo, antes → nuevo."""
+    lineas, ultima = [], None
+    for c in cambios[:n]:
+        if c["clave"] != ultima:
+            lineas.append(f"{c['clave']}  {c['descripcion'][:40]}")
+            ultima = c["clave"]
+        antes = _fmt(c["antes"], 3).rstrip("0").rstrip(",") if c["antes"] else "(no estaba)"
+        nuevo = _fmt(c["nuevo"], 3).rstrip("0").rstrip(",") if c["nuevo"] else "(sale)"
+        lineas.append(f"     {c['cod_ins']:7} {c['nombre'][:30]:30} {antes} → {nuevo}")
+    if len(cambios) > n:
+        lineas.append(f"     … y {len(cambios) - n} cambios más")
+    return "Incidencias distintas de la base de la obra:\n\n" + "\n".join(lineas)
+
+
 def _btn(parent, texto, color, cmd, bold=False):
     return tk.Button(parent, text=texto, bg=color, fg="white",
                      font=FUENTE_B if bold else FUENTE_S, relief="flat",
@@ -83,6 +98,8 @@ class TabEjecucion:
         _btn(hdr, "Definir Original…", "#555", self._definir_original
              ).pack(side="right", padx=4, pady=4)
         _btn(hdr, "Actualizar precios del Original…", "#555", self._actualizar_precios_orig
+             ).pack(side="right", padx=4, pady=4)
+        _btn(hdr, "Actualizar incidencias del Original…", "#555", self._actualizar_incid_orig
              ).pack(side="right", padx=4, pady=4)
 
         self.lbl_orig = tk.Label(f, text="", bg="#e8f0f8", fg=COLOR_HDR,
@@ -433,6 +450,35 @@ class TabEjecucion:
             f"{len(elegidos)} precios actualizados.\n\n"
             f"Total Original: $ {_fmt_pt(t_antes)} → $ {_fmt_pt(t_desp)}\n\n"
             f"Copia previa: {bak.name}", parent=self.v)
+
+    def _actualizar_incid_orig(self):
+        """Trae al Original las incidencias actuales de la base de la obra (las que se
+        corrigieron después de definirlo). No toca estados, cantidades ni etapas."""
+        if not self._requiere_original():
+            return
+        inc, cat = self.v.maestro["incidencias"], self.v.maestro.get("insumos")
+        o = self.ejec["original"]
+        cambios = E.cambios_incidencias(o["items"], inc, True, cat, o.get("precios"))
+        if not cambios:
+            messagebox.showinfo("Incidencias del Original",
+                "Las incidencias del Original ya coinciden con la base de la obra.",
+                parent=self.v)
+            return
+        msg = (texto_cambios_incidencias(cambios)
+               + "\n\nSe recalcula el P.U. de esas tareas con los precios del Original.\n"
+                 "No se tocan estados, cantidades ni etapas. ¿Actualizar?")
+        if not messagebox.askokcancel("Actualizar incidencias del Original", msg, parent=self.v):
+            return
+        t_antes = sum(i["cantidad"] * i["pu"] for i in o["items"])
+        bak, n = E.actualizar_incidencias_original(self.data, self.ejec, inc, cat)
+        t_desp = sum(i["cantidad"] * i["pu"] for i in self.ejec["original"]["items"])
+        self.refrescar()
+        messagebox.showinfo("Incidencias del Original",
+            f"{n} tareas actualizadas.\n\n"
+            f"Total Original: $ {_fmt_pt(t_antes)} → $ {_fmt_pt(t_desp)}\n\n"
+            f"Copia previa: {bak.name}\n\n"
+            "Las etapas no cambian: se actualizan desde la ventana de cada etapa.",
+            parent=self.v)
 
     def _seleccion_claves(self):
         return [i for i in self.tbl.selection() if not i.startswith("rub|") and "|" not in i]
@@ -1155,10 +1201,20 @@ class _DlgVersion(tk.Toplevel):
                 self.tab.refrescar()
                 self.destroy()
             return
-        if any(E.variante_cambiada(i, self.orig.get(i["clave"], i)) for i in self.etapa["items"]):
+        cambiadas = [i for i in self.etapa["items"]
+                     if E.variante_cambiada(i, self.orig.get(i["clave"], i))]
+        if cambiadas:
+            txt = lambda s: (s or "").strip().upper() or "propia"
+            lista = "\n".join(
+                f"  • {i['clave']} {i['descripcion'][:38]}:  Original "
+                f"{txt(self.orig.get(i['clave'], {}).get('subcontrato'))} → acá {txt(i['subcontrato'])}"
+                for i in cambiadas[:10])
             messagebox.showinfo("Etapa con variantes",
-                "Hay tareas cambiadas a otra variante. Usá «Guardar como nueva Variante» "
-                "para no modificar la etapa real.", parent=self)
+                "Estas tareas están en una variante distinta de la del Original:\n\n"
+                f"{lista}\n\n"
+                "Para guardar la etapa real, volvelas a la variante del Original con "
+                "clic derecho sobre la tarea → «Cambiar a …».\n"
+                "Si querés compararlas, usá «Guardar como nueva Variante».", parent=self)
             return
         if not self._preparar_guardado():
             return
