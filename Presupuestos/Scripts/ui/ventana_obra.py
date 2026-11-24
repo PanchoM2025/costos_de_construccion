@@ -228,6 +228,7 @@ class VentanaObra(tk.Toplevel):
         _bloque("Todos los demás Rubros:", [
             ("",  "Mano de Obra propia"),
             ("S", "Subcontrato — Mano de Obra"),
+            ("M", "Subc. MdeO con premezclado (albañilería)"),
             ("T", "Subcontrato TOTAL"),
         ])
     def _rubro_activo(self, rubro):
@@ -398,9 +399,10 @@ class VentanaObra(tk.Toplevel):
             desc_map = {
                 "":  "   Mano de Obra propia",
                 "S": f"S  M. de Obra para {nombre}",
+                "M": "M  M. de Obra con premezclado",
                 "T": "T  Subcontrato TOTAL",
             }
-            letras_a_chequear = ("S", "T")
+            letras_a_chequear = ("S", "M", "T")
         letras_opciones = [""]
         for letra in letras_a_chequear:
             if (iid + letra) in tareas_por_cod or (iid + letra) in incidencias_master:
@@ -916,7 +918,7 @@ class VentanaObra(tk.Toplevel):
                   bg=COLOR_VERDE, fg="white", font=FUENTE_S,
                   relief="flat", padx=8, pady=3, cursor="hand2",
                   command=self._generar_archivo_precios).pack(side="left", padx=(6, 0))
-        tk.Button(frm_prc, text="Recalcular subcontratos S/E",
+        tk.Button(frm_prc, text="Recalcular subcontratos S/E/M",
                   bg="#6a4c93", fg="white", font=FUENTE_S,
                   relief="flat", padx=8, pady=3, cursor="hand2",
                   command=self._recalcular_subcontratos).pack(side="left", padx=(6, 0))
@@ -1030,7 +1032,8 @@ class VentanaObra(tk.Toplevel):
     def _recalcular_subcontratos(self):
         """Recalcula los subcontratos S (MdeO de la tarea base) y E (80% de la S)
         con los precios básicos actuales y los guarda en el archivo vinculado."""
-        from core.subcontratos import calcular_subcontratos, volcar_en_archivo, FACTOR_E
+        from core.subcontratos import (calcular_subcontratos, volcar_en_archivo,
+                                       FACTOR_E, FACTOR_M)
         ruta = self._ruta_precios
         if not ruta or not Path(ruta).exists():
             messagebox.showwarning("Sin archivo de precios",
@@ -1040,7 +1043,7 @@ class VentanaObra(tk.Toplevel):
             self.maestro, getattr(self.obra, "items_presupuesto", []), self._precios)
         if not valores:
             messagebox.showinfo("Subcontratos",
-                "No hay subcontratos S/E para recalcular."
+                "No hay subcontratos S/E/M para recalcular."
                 + ("\n\n" + "\n".join(avisos) if avisos else ""), parent=self)
             return
         lineas = []
@@ -1048,7 +1051,8 @@ class VentanaObra(tk.Toplevel):
             ant = self._precios.get(cod)
             cambio = "" if ant == v else (f"   (antes $ {self._fmt_pu(ant)})" if ant else "   (nuevo)")
             lineas.append(f"{tar:7}{cod:8}$ {self._fmt_pu(v)}{cambio}")
-        msg = (f"E = {FACTOR_E:.0%} de la S.  Se guardará en {Path(ruta).name}:\n\n"
+        msg = (f"E = {FACTOR_E:.0%} y M = {FACTOR_M:.0%} de la S.  "
+               f"Se guardará en {Path(ruta).name}:\n\n"
                + "\n".join(lineas)
                + ("\n\nAvisos:\n" + "\n".join(avisos) if avisos else "")
                + "\n\n¿Continuar?")

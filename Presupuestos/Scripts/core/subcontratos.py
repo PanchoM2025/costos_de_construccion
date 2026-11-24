@@ -10,6 +10,8 @@ Criterio:
     tarea base que la S no tiene.
   - Variante E: subcontrato sin elaboración de mezcla en obra.
     Su precio = FACTOR_E x precio del subcontrato S.
+  - Variante M (albañilería): subcontrato con mezcla premezclada.
+    Su precio = FACTOR_M x precio del subcontrato S.
 
 Lo usan el botón "Recalcular subcontratos" de la ventana de la obra y el
 script recalcular_subcontratos.py.
@@ -17,6 +19,7 @@ script recalcular_subcontratos.py.
 from pathlib import Path
 
 FACTOR_E = 0.80
+FACTOR_M = 0.90
 _PREFIJOS_SUBCONTRATO = ("subcontrato", "m. de obra", "mat. y mdeo")
 
 
@@ -31,7 +34,8 @@ def _insumo_subcontrato(maestro, cod_variante, cods_base):
     return cands[0] if len(cands) == 1 else None
 
 
-def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E):
+def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E,
+                          factor_m=FACTOR_M):
     """Devuelve (valores, detalle, avisos).
     valores: {cod_insumo_subcontrato: precio}
     detalle: filas para mostrar (tarea, insumo, cálculo, valor)
@@ -66,14 +70,17 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
                           for x in reemplazados)
         detalle.append((b + "S", sub_s, calc, v_s))
 
-        if b + "E" in tareas:
-            sub_e = _insumo_subcontrato(maestro, b + "E", cods_base)
-            if not sub_e:
-                avisos.append(f"{b}E: no se encontró un único insumo de subcontrato.")
+        # Variantes que valen un porcentaje de la S: E (hormigón) y M (premezclado)
+        for letra, factor in (("E", factor_e), ("M", factor_m)):
+            if b + letra not in tareas:
                 continue
-            v_e = round(v_s * factor_e, 2)
-            valores[sub_e] = v_e
-            detalle.append((b + "E", sub_e, f"{factor_e:.0%} × {v_s:,.2f}", v_e))
+            sub_v = _insumo_subcontrato(maestro, b + letra, cods_base)
+            if not sub_v:
+                avisos.append(f"{b}{letra}: no se encontró un único insumo de subcontrato.")
+                continue
+            v = round(v_s * factor, 2)
+            valores[sub_v] = v
+            detalle.append((b + letra, sub_v, f"{factor:.0%} × {v_s:,.2f}", v))
     return valores, detalle, avisos
 
 
