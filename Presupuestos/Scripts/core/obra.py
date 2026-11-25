@@ -651,7 +651,7 @@ def _completar_desde_db(obra: "Obra"):
     try:
         conn = _conectar_datos_obras()
         row = conn.execute("""
-            SELECT o.id_comitente, o.estado, o.archivo_precios,
+            SELECT o.nombre, o.ubicacion, o.id_comitente, o.estado, o.archivo_precios,
                    o.comitente_texto,
                    c.nombre AS nombre_comitente
             FROM obras o
@@ -660,6 +660,12 @@ def _completar_desde_db(obra: "Obra"):
         """, (obra.numero,)).fetchone()
         conn.close()
         if row:
+            # El índice de obras manda en nombre y ubicación: es donde se editan.
+            # (Si se tomaran del JSON, cada guardado pisaría el cambio en la base.)
+            if (row["nombre"] or "").strip():
+                obra.nombre = row["nombre"].strip()
+            if (row["ubicacion"] or "").strip():
+                obra.ubicacion = row["ubicacion"].strip()
             obra.id_comitente    = row["id_comitente"]
             obra.estado          = row["estado"] or "activo"
             obra.comitente       = row["nombre_comitente"] or row["comitente_texto"] or ""
