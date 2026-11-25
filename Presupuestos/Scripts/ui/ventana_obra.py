@@ -88,14 +88,19 @@ class VentanaObra(tk.Toplevel):
         self._build_ui()
         if self.es_etapa and getattr(obra, "diferencias_precio", None):
             self.after(200, self._avisar_precios_distintos)
+    def _texto_titulo(self) -> str:
+        """Encabezado: en una etapa, solo su nombre (sin obra ni ubicación)."""
+        if self.es_etapa:
+            return f"  {self.obra.nombre_etapa}"
+        return f"  Obra {self.obra.titulo}"
     def _build_ui(self):
         hdr = tk.Frame(self, bg=COLOR_HDR, height=50)
         hdr.pack(fill="x")
         hdr.pack_propagate(False)
-        self.lbl_titulo = tk.Label(hdr, text=f"  Obra {self.obra.titulo}",
+        self.lbl_titulo = tk.Label(hdr, text=self._texto_titulo(),
                  bg=COLOR_HDR, fg="white", font=("Segoe UI", 13, "bold"))
         self.lbl_titulo.pack(side="left", padx=12)
-        if self.obra.ubicacion:
+        if self.obra.ubicacion and not self.es_etapa:
             tk.Label(hdr, text=f"  |  {self.obra.ubicacion}",
                      bg=COLOR_HDR, fg="#aaccee", font=("Segoe UI", 11)
                      ).pack(side="left")
@@ -1921,7 +1926,7 @@ class VentanaObra(tk.Toplevel):
         self._precios = dict(self.obra.precios)
         self._nombre_precios = self.obra.archivo_precios or self._nombre_precios
         self.title(f"Obra {self.obra.titulo}")
-        self.lbl_titulo.config(text=f"  Obra {self.obra.titulo}")
+        self.lbl_titulo.config(text=self._texto_titulo())
         self._item_sel_idx = None
         self._poblar_iz()
         self._on_tab_switch(self._tab_activo)
