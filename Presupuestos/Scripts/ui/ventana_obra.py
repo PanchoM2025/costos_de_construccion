@@ -2093,12 +2093,13 @@ class VentanaObra(tk.Toplevel):
 
     @staticmethod
     def _tipo_insumo(desc: str) -> str:
-        """Clasifica un insumo: 'mdo', 'subcontrato' o 'material'."""
-        d = desc.strip()
-        if any(d.startswith(p) for p in ("M. de Obra", "Oficial", "Ayudante",
-                                          "Prestaci\u00f3n Mano", "Prestacion Mano")):
+        """Clasifica un insumo: 'mdo' (mano de obra propia), 'subcontrato' o 'material'.
+        Los subcontratos se llaman 'Subcontrato\u2026', 'M. de Obra\u2026' (variantes S/E/X/M)
+        o 'Mat. y MdeO\u2026' (variantes T)."""
+        d = desc.strip().lower()
+        if d.startswith(("oficial", "ayudante", "prestaci\u00f3n mano", "prestacion mano")):
             return "mdo"
-        if d.startswith("Subcontrato"):
+        if d.startswith(("subcontrato", "m. de obra", "mat. y mdeo")):
             return "subcontrato"
         return "material"
 
@@ -2198,6 +2199,7 @@ class VentanaObra(tk.Toplevel):
         fill_map = {
             "total_row": (COLOR_TOT, "FFFFFF", True),
             "jornal_row": (COLOR_JOR, "1B5E20", True),
+            "subtot_row": ("E8F0E8", "1D5A2A", True),
             "rub_hdr":   (COLOR_RUB,  "000000", True),
             "par":       (COLOR_PAR,  "000000", False),
             "impar":     (COLOR_IMPAR,"000000", False),
@@ -2301,6 +2303,8 @@ class VentanaObra(tk.Toplevel):
             cant   = datos["cantidad_total"]
             if tipo and self._tipo_insumo(nombre) != tipo:
                 continue
+            if not tipo and self._tipo_insumo(nombre) == "subcontrato":
+                continue    # los subcontratos van en la solapa Mano de Obra
             p_unit  = self._precios.get(cod_ins)
             p_total = p_unit * cant if p_unit is not None else None
             pt_num  = p_total if p_total is not None else 0.0
@@ -2429,21 +2433,23 @@ class VentanaObra(tk.Toplevel):
             cols, anchos, textos, anclas, self._cargar_rpt_mdo)
         _asc_mdo = [True]
         def _sort_mdo():
+            # Ordena por P.Total dentro de cada bloque (propia / subcontratos);
+            # las filas de subtotal, jornales y total quedan al pie de su bloque.
             tbl = self.tbl_rpt_mdo
             kids = list(tbl.get_children(""))
-            _fixed = {"total_row", "jornal_row"}
-            data = [(tbl.item(k)["values"], k)
-                    for k in kids if not (_fixed & set(tbl.item(k)["tags"] or []))]
+            _fixed = {"total_row", "jornal_row", "subtot_row"}
             def _n(v):
                 try: return float(str(v[-1]).replace(".", "").replace(",", "."))
                 except: return -1
-            data.sort(key=lambda x: _n(x[0]), reverse=not _asc_mdo[0])
+            orden = []
+            for sec in ("sec_p", "sec_s", "sec_t"):
+                filas = [k for k in kids if sec in (tbl.item(k)["tags"] or [])]
+                data = [k for k in filas if not (_fixed & set(tbl.item(k)["tags"] or []))]
+                data.sort(key=lambda k: _n(tbl.item(k)["values"]), reverse=not _asc_mdo[0])
+                orden += data + [k for k in filas if k not in data]
             _asc_mdo[0] = not _asc_mdo[0]
-            for i, (_, k) in enumerate(data):
+            for i, k in enumerate(orden):
                 tbl.move(k, "", i)
-            for k in kids:
-                if _fixed & set(tbl.item(k)["tags"] or []):
-                    tbl.move(k, "", "end")
         self.tbl_rpt_mdo.heading("p_total", text="P.Total ↕", command=_sort_mdo)
 
     def _cargar_rpt_mdo(self):
@@ -2456,46 +2462,75 @@ class VentanaObra(tk.Toplevel):
             self.lbl_rpt_mdo.config(text="")
             return
         cat = self.maestro["insumos"]
-        i = 0
-        suma_total  = 0.0
-        hs_oficial  = 0.0
-        hs_ayudante = 0.0
+        tbl = self.tbl_rpt_mdo
+        tbl.tag_configure("jornal_row", background="#c8e6c9", foreground="#1b5e20",
+                          font=("Segoe UI", 10, "bold"))
+        tbl.tag_configure("subtot_row", background="#e8f0e8", foreground="#1d5a2a",
+                          font=("Segoe UI", 10, "bold"))
+        _jf = lambda v: f"{v:,.1f}".replace(",", "\x00").replace(".", ",") \
+                                   .replace("\x00", ".") if v else ""
+        # Clasificar
+        propia, subc = [], []
         for cod_ins, datos in sorted(insumos_raw.items()):
             nombre = cat.get(cod_ins, {}).get("nombre", cod_ins)
-            if self._tipo_insumo(nombre) != "mdo":
-                continue
-            unidad  = datos.get("unidad") or cat.get(cod_ins, {}).get("unidad", "")
-            cant    = datos["cantidad_total"]
-            p_unit  = self._precios.get(cod_ins)
-            p_total = p_unit * cant if p_unit is not None else None
-            if p_total is not None:
-                suma_total += p_total
-            if nombre.strip().startswith("Oficial"):
-                hs_oficial  += cant
-            elif nombre.strip().startswith("Ayudante"):
-                hs_ayudante += cant
-            p_u_str = self._fmt_pu(p_unit)  if p_unit  is not None else ""
-            p_t_str = self._fmt_pt(p_total) if p_total is not None else ""
-            tag     = "par" if i % 2 == 0 else "impar"
-            self.tbl_rpt_mdo.insert("", "end", tags=(tag,),
-                values=(cod_ins, nombre, unidad, self._fmt_q(cant, 2), p_u_str, p_t_str))
-            i += 1
-        self.tbl_rpt_mdo.tag_configure("jornal_row", background="#c8e6c9",
-                                        foreground="#1b5e20",
-                                        font=("Segoe UI", 10, "bold"))
-        self.tbl_rpt_mdo.insert("", "end", iid="mdo_total_row", tags=("total_row",),
-            values=("", "TOTAL", "", "", "", self._fmt_pt(suma_total)))
-        jof  = hs_oficial  / 8
-        jay  = hs_ayudante / 8
-        jtot = jof + jay
-        _jf  = lambda v: f"{v:,.1f}" if v else ""
-        self.tbl_rpt_mdo.insert("", "end", iid="mdo_jornal_of", tags=("jornal_row",),
-            values=("", "", "", "", "Jornales Oficial",  _jf(jof)))
-        self.tbl_rpt_mdo.insert("", "end", iid="mdo_jornal_ay", tags=("jornal_row",),
-            values=("", "", "", "", "Jornales Ayudante", _jf(jay)))
-        self.tbl_rpt_mdo.insert("", "end", iid="mdo_jornal_tot", tags=("jornal_row",),
-            values=("", "", "", "", "Total Jornales",    _jf(jtot)))
-        self.lbl_rpt_mdo.config(text=f"Categorias M. de Obra: {i}")
+            tipo = self._tipo_insumo(nombre)
+            if tipo == "mdo":
+                propia.append((cod_ins, nombre, datos))
+            elif tipo == "subcontrato":
+                subc.append((cod_ins, nombre, datos))
+        i = 0
+        def _filas(lista, sec):
+            nonlocal i
+            total = 0.0
+            for cod_ins, nombre, datos in lista:
+                unidad  = datos.get("unidad") or cat.get(cod_ins, {}).get("unidad", "")
+                cant    = datos["cantidad_total"]
+                p_unit  = self._precios.get(cod_ins)
+                p_total = p_unit * cant if p_unit is not None else None
+                if p_total is not None:
+                    total += p_total
+                tag = "par" if i % 2 == 0 else "impar"
+                tbl.insert("", "end", tags=(tag, sec), values=(
+                    cod_ins, nombre, unidad, self._fmt_q(cant, 2),
+                    self._fmt_pu(p_unit) if p_unit is not None else "",
+                    self._fmt_pt(p_total) if p_total is not None else ""))
+                i += 1
+            return total
+        # ── Mano de obra propia: jornales por horas de oficial y ayudante
+        tot_p = 0.0
+        if propia:
+            tot_p = _filas(propia, "sec_p")
+            hs_of = sum(d["cantidad_total"] for _, n, d in propia
+                        if n.strip().lower().startswith("oficial"))
+            hs_ay = sum(d["cantidad_total"] for _, n, d in propia
+                        if n.strip().lower().startswith("ayudante"))
+            tbl.insert("", "end", iid="mdo_subtot_p", tags=("subtot_row", "sec_p"),
+                values=("", "Subtotal M. de Obra propia", "", "", "", self._fmt_pt(tot_p)))
+            for iid, txt, v in (("mdo_jornal_of", "Jornales Oficial",  hs_of / 8),
+                                ("mdo_jornal_ay", "Jornales Ayudante", hs_ay / 8),
+                                ("mdo_jornal_tot", "Total Jornales", (hs_of + hs_ay) / 8)):
+                tbl.insert("", "end", iid=iid, tags=("jornal_row", "sec_p"),
+                    values=("", "", "", "", txt, _jf(v)))
+        # ── Subcontratos: jornales aproximados de una cuadrilla oficial + ayudante
+        tot_s = 0.0
+        if subc:
+            tot_s = _filas(subc, "sec_s")
+            tbl.insert("", "end", iid="mdo_subtot_s", tags=("subtot_row", "sec_s"),
+                values=("", "Subtotal Subcontratos", "", "", "", self._fmt_pt(tot_s)))
+            p_of, p_ay = self._precios.get("000114"), self._precios.get("000116")
+            if p_of and p_ay:
+                jc = tot_s / (8 * (p_of + p_ay))
+                tbl.insert("", "end", iid="mdo_jornal_sub", tags=("jornal_row", "sec_s"),
+                    values=("", "Subtotal ÷ 8 h × (Oficial + Ayudante)", "", "",
+                            "Jornales cuadrilla Of+Ay (aprox.)", _jf(jc)))
+            else:
+                tbl.insert("", "end", iid="mdo_jornal_sub", tags=("jornal_row", "sec_s"),
+                    values=("", "Falta el precio del Oficial (000114) o del Ayudante (000116)",
+                            "", "", "Jornales cuadrilla Of+Ay", ""))
+        tbl.insert("", "end", iid="mdo_total_row", tags=("total_row", "sec_t"),
+            values=("", "TOTAL", "", "", "", self._fmt_pt(tot_p + tot_s)))
+        self.lbl_rpt_mdo.config(
+            text=f"M. de Obra propia: {len(propia)}   ·   Subcontratos: {len(subc)}")
 
     # ── Detalle de Tareas ───────────────────────────────────────────
     def _build_rpt_detalle(self):
