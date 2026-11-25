@@ -3,19 +3,42 @@
     "archivo": "obra000.json",
     "version": 0,
     "archivo_precios": "PU_2026-11-02.xlsx",
-    "fecha": "2026-11-24 16:43",
+    "fecha": "2026-11-24 20:13",
     "rubros": {
-      "01": "Cordón de Contención",
-      "02": "Muro cerramiento inferior",
-      "03": "Piso H°A° Nivel -2",
-      "04": "Carpetas armadas y Alisadas",
-      "05": "Tabiques H\"A\" accesos",
-      "06": "Pared divisoria Galpon oficina"
+      "01": "Trabajos preparatorios",
+      "02": "Cordón de Contención",
+      "03": "Muro cerramiento inferior",
+      "04": "Piso H°A° Nivel -2",
+      "05": "Carpetas armadas y Alisadas",
+      "06": "Tabiques H\"A\" accesos",
+      "07": "Pared divisoria Galpon oficina"
     },
     "items": [
       {
         "clave": "01.01",
         "rubro": "01",
+        "item": "01",
+        "descripcion": "Nivelar, compactar y emparejar",
+        "unidad": "m2",
+        "cod_tar": "0115",
+        "subcontrato": "S",
+        "cantidad": 630.0,
+        "pu": 1000.0,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "200115",
+            "nombre": "M. de Obra Emparejamiento superficial",
+            "unidad": "m2",
+            "incid": 1.0,
+            "precio": 1000.0
+          }
+        ]
+      },
+      {
+        "clave": "02.01",
+        "rubro": "02",
         "item": "01",
         "descripcion": "Muro Bloque H\" 0,20",
         "unidad": "m2",
@@ -71,8 +94,8 @@
         ]
       },
       {
-        "clave": "02.01",
-        "rubro": "02",
+        "clave": "03.01",
+        "rubro": "03",
         "item": "01",
         "descripcion": "Muro de contencion en Bloques 0,20",
         "unidad": "m2",
@@ -135,8 +158,8 @@
         ]
       },
       {
-        "clave": "02.02",
-        "rubro": "02",
+        "clave": "03.02",
+        "rubro": "03",
         "item": "02",
         "descripcion": "Revoque interior",
         "unidad": "m2",
@@ -199,8 +222,8 @@
         ]
       },
       {
-        "clave": "02.03",
-        "rubro": "02",
+        "clave": "03.03",
+        "rubro": "03",
         "item": "03",
         "descripcion": "Revoque exterior",
         "unidad": "m2",
@@ -249,8 +272,8 @@
         ]
       },
       {
-        "clave": "03.01",
-        "rubro": "03",
+        "clave": "04.01",
+        "rubro": "04",
         "item": "01",
         "descripcion": "Piso H\"A\" 0,12",
         "unidad": "m2",
@@ -313,8 +336,44 @@
         ]
       },
       {
-        "clave": "04.01",
+        "clave": "04.02",
         "rubro": "04",
+        "item": "02",
+        "descripcion": "Aserrado y tomado de juntas piso 0,15",
+        "unidad": "ml",
+        "cod_tar": "5174S",
+        "subcontrato": "",
+        "cantidad": 280.0,
+        "pu": 7380.0,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "505167",
+            "nombre": "Subcontrato de Aserrado y Tomado de juntas",
+            "unidad": "ml",
+            "incid": 1.0,
+            "precio": 180.0
+          },
+          {
+            "cod_ins": "5165",
+            "nombre": "Sellador Sikaflex PRO-3",
+            "unidad": "lt",
+            "incid": 0.07,
+            "precio": 60000.0
+          },
+          {
+            "cod_ins": "5166",
+            "nombre": "Fondo junta polietileno celda cerrada 3/8\"",
+            "unidad": "ml",
+            "incid": 1.0,
+            "precio": 3000.0
+          }
+        ]
+      },
+      {
+        "clave": "05.01",
+        "rubro": "05",
         "item": "01",
         "descripcion": "Alisado mecánico helicóptero -2",
         "unidad": "m2",
@@ -356,45 +415,66 @@
         ]
       },
       {
-        "clave": "04.02",
-        "rubro": "04",
+        "clave": "05.02",
+        "rubro": "05",
         "item": "02",
         "descripcion": "Carpeta armada -1",
         "unidad": "m2",
         "cod_tar": "1250",
-        "subcontrato": "E",
+        "subcontrato": "",
         "cantidad": 693.0,
-        "pu": 47395.0,
+        "pu": 43485.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
           {
-            "cod_ins": "102250",
-            "nombre": "Subcontrato tipo E, Carpeta armada s/piso esp. 0,05",
-            "unidad": "m2",
-            "incid": 1.0,
-            "precio": 8400.0
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.3,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.6,
+            "precio": 10000.0
           },
           {
             "cod_ins": "1131",
             "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 6mm Q188.",
             "unidad": "Kg",
-            "incid": 3.5,
+            "incid": 3.3,
             "precio": 3400.0
           },
           {
             "cod_ins": "1212",
             "nombre": "Alambre negro recocido Nro. 16.",
             "unidad": "Kg",
-            "incid": 0.06,
+            "incid": 0.02,
             "precio": 4500.0
           },
           {
-            "cod_ins": "1821",
-            "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
+            "cod_ins": "1411",
+            "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
+            "unidad": "Kg",
+            "incid": 18.15,
+            "precio": 300.0
+          },
+          {
+            "cod_ins": "1511",
+            "nombre": "Arena gruesa lavada",
             "unidad": "m3",
-            "incid": 0.055,
-            "precio": 485000.0
+            "incid": 0.036,
+            "precio": 180000.0
+          },
+          {
+            "cod_ins": "1630",
+            "nombre": "Canto Rodado / Piedra partida",
+            "unidad": "m3",
+            "incid": 0.036,
+            "precio": 200000.0
           },
           {
             "cod_ins": "1700",
@@ -402,12 +482,19 @@
             "unidad": "Lt",
             "incid": 0.3,
             "precio": 500.0
+          },
+          {
+            "cod_ins": "1180",
+            "nombre": "Separador Caballete Hormigón Losa St/25",
+            "unidad": "un",
+            "incid": 8.0,
+            "precio": 300.0
           }
         ]
       },
       {
-        "clave": "04.03",
-        "rubro": "04",
+        "clave": "05.03",
+        "rubro": "05",
         "item": "03",
         "descripcion": "Alisado mecánico helicóptero -1",
         "unidad": "m2",
@@ -449,45 +536,66 @@
         ]
       },
       {
-        "clave": "04.04",
-        "rubro": "04",
+        "clave": "05.04",
+        "rubro": "05",
         "item": "04",
         "descripcion": "Carpeta armada Galpón",
         "unidad": "m2",
         "cod_tar": "1250",
-        "subcontrato": "E",
+        "subcontrato": "",
         "cantidad": 693.0,
-        "pu": 47395.0,
+        "pu": 43485.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
           {
-            "cod_ins": "102250",
-            "nombre": "Subcontrato tipo E, Carpeta armada s/piso esp. 0,05",
-            "unidad": "m2",
-            "incid": 1.0,
-            "precio": 8400.0
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.3,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.6,
+            "precio": 10000.0
           },
           {
             "cod_ins": "1131",
             "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 6mm Q188.",
             "unidad": "Kg",
-            "incid": 3.5,
+            "incid": 3.3,
             "precio": 3400.0
           },
           {
             "cod_ins": "1212",
             "nombre": "Alambre negro recocido Nro. 16.",
             "unidad": "Kg",
-            "incid": 0.06,
+            "incid": 0.02,
             "precio": 4500.0
           },
           {
-            "cod_ins": "1821",
-            "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
+            "cod_ins": "1411",
+            "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
+            "unidad": "Kg",
+            "incid": 18.15,
+            "precio": 300.0
+          },
+          {
+            "cod_ins": "1511",
+            "nombre": "Arena gruesa lavada",
             "unidad": "m3",
-            "incid": 0.055,
-            "precio": 485000.0
+            "incid": 0.036,
+            "precio": 180000.0
+          },
+          {
+            "cod_ins": "1630",
+            "nombre": "Canto Rodado / Piedra partida",
+            "unidad": "m3",
+            "incid": 0.036,
+            "precio": 200000.0
           },
           {
             "cod_ins": "1700",
@@ -495,12 +603,19 @@
             "unidad": "Lt",
             "incid": 0.3,
             "precio": 500.0
+          },
+          {
+            "cod_ins": "1180",
+            "nombre": "Separador Caballete Hormigón Losa St/25",
+            "unidad": "un",
+            "incid": 8.0,
+            "precio": 300.0
           }
         ]
       },
       {
-        "clave": "04.05",
-        "rubro": "04",
+        "clave": "05.05",
+        "rubro": "05",
         "item": "05",
         "descripcion": "Alisado mecánico helicóptero NPT",
         "unidad": "m2",
@@ -542,8 +657,66 @@
         ]
       },
       {
-        "clave": "05.01",
+        "clave": "05.06",
         "rubro": "05",
+        "item": "06",
+        "descripcion": "Aserrado y tomado de juntas carpeta -1",
+        "unidad": "ml",
+        "cod_tar": "5173S",
+        "subcontrato": "",
+        "cantidad": 462.0,
+        "pu": 10580.0,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "505167",
+            "nombre": "Subcontrato de Aserrado y Tomado de juntas",
+            "unidad": "ml",
+            "incid": 1.0,
+            "precio": 180.0
+          },
+          {
+            "cod_ins": "5167",
+            "nombre": "Relleno epoxi semirrígido Sikadur-51 SL",
+            "unidad": "lt",
+            "incid": 0.13,
+            "precio": 80000.0
+          }
+        ]
+      },
+      {
+        "clave": "05.07",
+        "rubro": "05",
+        "item": "07",
+        "descripcion": "Aserrado y tomado de juntas carpeta Galpón",
+        "unidad": "ml",
+        "cod_tar": "5173S",
+        "subcontrato": "",
+        "cantidad": 462.0,
+        "pu": 10580.0,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "505167",
+            "nombre": "Subcontrato de Aserrado y Tomado de juntas",
+            "unidad": "ml",
+            "incid": 1.0,
+            "precio": 180.0
+          },
+          {
+            "cod_ins": "5167",
+            "nombre": "Relleno epoxi semirrígido Sikadur-51 SL",
+            "unidad": "lt",
+            "incid": 0.13,
+            "precio": 80000.0
+          }
+        ]
+      },
+      {
+        "clave": "06.01",
+        "rubro": "06",
         "item": "01",
         "descripcion": "Tabiques de contencion",
         "unidad": "m3",
@@ -569,8 +742,8 @@
             "precio": 10000.0
           },
           {
-            "cod_ins": "1129",
-            "nombre": "H. Torsionado Tek=4200Kgr/cm2 - Diam. promedio",
+            "cod_ins": "1124",
+            "nombre": "H. Torsionado Tek=4200Kgr/cm2 - Diam. 10,0mm.",
             "unidad": "Kg",
             "incid": 73.5,
             "precio": 1920.0
@@ -627,8 +800,8 @@
         ]
       },
       {
-        "clave": "06.01",
-        "rubro": "06",
+        "clave": "07.01",
+        "rubro": "07",
         "item": "01",
         "descripcion": "Muro de ladrillos ceramicos 0,18",
         "unidad": "m2",
@@ -684,8 +857,8 @@
         ]
       },
       {
-        "clave": "06.02",
-        "rubro": "06",
+        "clave": "07.02",
+        "rubro": "07",
         "item": "02",
         "descripcion": "Revoque pared",
         "unidad": "m2",
@@ -784,23 +957,35 @@
       "2212": 500.0,
       "1700": 500.0,
       "1124": 1920.0,
-      "202010": 28500.0
-    }
+      "202010": 28500.0,
+      "000110": 1340.0,
+      "200115": 1000.0,
+      "1180": 300.0,
+      "505167": 180.0,
+      "5165": 60000.0,
+      "5166": 3000.0,
+      "5167": 80000.0
+    },
+    "precios_actualizados": "2026-11-25 20:11"
   },
   "estados": {
-    "01.01": "a_realizar",
-    "02.01": "a_realizar",
-    "02.02": "a_realizar",
-    "02.03": "a_realizar",
+    "01.01": "en_curso",
+    "02.01": "en_curso",
     "03.01": "en_curso",
+    "03.02": "en_curso",
+    "03.03": "en_curso",
     "04.01": "en_curso",
-    "04.02": "en_curso",
-    "04.03": "en_curso",
-    "04.04": "en_curso",
-    "04.05": "en_curso",
-    "05.01": "a_realizar",
+    "05.01": "en_curso",
+    "05.02": "en_curso",
+    "05.03": "en_curso",
+    "05.04": "en_curso",
+    "05.05": "en_curso",
     "06.01": "a_realizar",
-    "06.02": "a_realizar"
+    "07.01": "a_realizar",
+    "07.02": "a_realizar",
+    "04.02": "en_curso",
+    "05.06": "en_curso",
+    "05.07": "en_curso"
   },
   "adicionales": []
 }
