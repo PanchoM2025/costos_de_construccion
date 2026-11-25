@@ -1327,25 +1327,27 @@ class VentanaObra(tk.Toplevel):
             todos_con_precio = True
             insumos_detalle  = []
             precio_manual    = self._precios_tarea.get(idx)
+            # La composición se arma siempre, aunque el precio esté fijado a mano,
+            # para poder verla al desplegar la tarea.
+            for inc in lista_inc:
+                cod_ins    = inc["cod_ins"]
+                p_ins      = precios.get(cod_ins, 0.0) or 0.0
+                cant_ins   = inc["cantidad"]
+                sub_ins    = cant_ins * p_ins
+                precio_unit += sub_ins
+                if p_ins == 0:
+                    todos_con_precio = False
+                nombre_ins = insumos_cat.get(cod_ins, {}).get("nombre", cod_ins)
+                insumos_detalle.append({
+                    "cod": cod_ins, "nombre": nombre_ins,
+                    "unidad": inc.get("unidad", ""),
+                    "incidencia": cant_ins,
+                    "precio": p_ins, "subtotal": sub_ins,
+                })
+            precio_analisis = precio_unit
             if precio_manual:
                 precio_unit      = precio_manual
                 todos_con_precio = True
-            else:
-                for inc in lista_inc:
-                    cod_ins    = inc["cod_ins"]
-                    p_ins      = precios.get(cod_ins, 0.0) or 0.0
-                    cant_ins   = inc["cantidad"]
-                    sub_ins    = cant_ins * p_ins
-                    precio_unit += sub_ins
-                    if p_ins == 0:
-                        todos_con_precio = False
-                    nombre_ins = insumos_cat.get(cod_ins, {}).get("nombre", cod_ins)
-                    insumos_detalle.append({
-                        "cod": cod_ins, "nombre": nombre_ins,
-                        "unidad": inc.get("unidad", ""),
-                        "incidencia": cant_ins,
-                        "precio": p_ins, "subtotal": sub_ins,
-                    })
             total_tarea    = precio_unit * cant
             total_general += total_tarea
             tag = ("tarea_ok" if todos_con_precio and precio_unit > 0
@@ -1366,6 +1368,11 @@ class VentanaObra(tk.Toplevel):
                 values=(rub, item_num, prefijo + desc,
                         unidad, c_str, "", p_str, t_str))
             if expandido:
+                if precio_manual:
+                    self.tbl_ppto.insert("", "end", iid=f"ins_{idx}_manual", tags=("insumo",),
+                        values=("", "", f"    Precio unitario fijado a mano · el análisis da "
+                                        f"$ {self._fmt_pp(precio_analisis)}",
+                                "", "", "", "", ""))
                 for j, ins in enumerate(insumos_detalle):
                     tag_ins = "insumo" if j % 2 == 0 else "insumo_alt"
                     p_i = f"$ {self._fmt_pu(ins['precio'])}" if ins['precio'] else "Sin precio"
@@ -2303,8 +2310,6 @@ class VentanaObra(tk.Toplevel):
             cant   = datos["cantidad_total"]
             if tipo and self._tipo_insumo(nombre) != tipo:
                 continue
-            if not tipo and self._tipo_insumo(nombre) == "subcontrato":
-                continue    # los subcontratos van en la solapa Mano de Obra
             p_unit  = self._precios.get(cod_ins)
             p_total = p_unit * cant if p_unit is not None else None
             pt_num  = p_total if p_total is not None else 0.0
