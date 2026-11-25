@@ -2519,10 +2519,12 @@ class VentanaObra(tk.Toplevel):
                 values=("", "Subtotal Subcontratos", "", "", "", self._fmt_pt(tot_s)))
             p_of, p_ay = self._precios.get("000114"), self._precios.get("000116")
             if p_of and p_ay:
-                jc = tot_s / (8 * (p_of + p_ay))
+                import math
+                jc = math.ceil(round(tot_s / (8 * (p_of + p_ay)), 6))   # redondeo hacia arriba
                 tbl.insert("", "end", iid="mdo_jornal_sub", tags=("jornal_row", "sec_s"),
                     values=("", "Subtotal ÷ 8 h × (Oficial + Ayudante)", "", "",
-                            "Jornales cuadrilla Of+Ay (aprox.)", _jf(jc)))
+                            "Jornales cuadrilla Of+Ay (aprox.)",
+                            f"{jc:,}".replace(",", ".") if jc else ""))
             else:
                 tbl.insert("", "end", iid="mdo_jornal_sub", tags=("jornal_row", "sec_s"),
                     values=("", "Falta el precio del Oficial (000114) o del Ayudante (000116)",
