@@ -295,12 +295,14 @@ def cargar_maestro_desde_db(carpeta_data: Path) -> dict:
     rubros_con_tareas = [r for r in rubros_ui if tareas_por_rubro.get(r)]
 
     insumos = {}
-    for row in cur.execute("SELECT cod_ins, descripcion, unidad FROM insumos").fetchall():
+    for row in cur.execute("SELECT cod_ins, descripcion, unidad, "
+                           "COALESCE(activo, 1) AS activo FROM insumos").fetchall():
         cod = _normalizar_cod_ins(row["cod_ins"])
         insumos[cod] = {
             "cod":    cod,
             "nombre": row["descripcion"] or "",
             "unidad": row["unidad"] or "",
+            "activo": bool(row["activo"]),   # los inactivos no se ofrecen para agregar
         }
 
     incidencias = {}

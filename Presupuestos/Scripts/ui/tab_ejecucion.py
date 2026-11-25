@@ -1320,7 +1320,8 @@ class _DlgInsumo(tk.Toplevel):
         self.grab_set()
         self.resultado = None
         self.tarea, self.precios = tarea, precios
-        self.items = sorted((c for c in catalogo.values() if c["cod"] not in ya),
+        self.items = sorted((c for c in catalogo.values()
+                             if c["cod"] not in ya and c.get("activo", True)),
                             key=lambda c: c["nombre"].lower())
         self.cod_sel = ""
 
