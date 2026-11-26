@@ -979,8 +979,13 @@ class VentanaObra(tk.Toplevel):
                   "subtotal": "Subtotal", "estado": "Estado"}
         anclas = {"cod": "w", "nombre": "w", "unidad": "center",
                   "cantidad": "e", "precio": "e", "subtotal": "e", "estado": "center"}
+        self._textos_ins = textos
         for c in cols:
-            self.tbl_ins.heading(c, text=textos[c])
+            if c in ("cod", "nombre", "subtotal"):
+                self.tbl_ins.heading(c, text=textos[c] + " ↕",
+                                     command=lambda col=c: self._ordenar_ins(col))
+            else:
+                self.tbl_ins.heading(c, text=textos[c])
             self.tbl_ins.column(c, width=anchos[c], minwidth=28, anchor=anclas[c])
         scr = ttk.Scrollbar(f, orient="vertical", command=self.tbl_ins.yview)
         self.tbl_ins.configure(yscrollcommand=scr.set)
@@ -1145,6 +1150,20 @@ class VentanaObra(tk.Toplevel):
         finally:
             wb.close()
 
+    def _ordenar_ins(self, col):
+        """Clic en el encabezado Código / Insumo / Subtotal: ordena por esa columna;
+        otro clic invierte el orden. El Subtotal arranca de mayor a menor."""
+        actual, desc = getattr(self, "_orden_ins", ("cod", False))
+        desc = (not desc) if col == actual else (col == "subtotal")
+        self._orden_ins = (col, desc)
+        for c in ("cod", "nombre", "subtotal"):
+            flecha = (" ▼" if desc else " ▲") if c == col else " ↕"
+            self.tbl_ins.heading(c, text=self._textos_ins[c] + flecha)
+        sel = self.tbl_ins.selection()
+        self._cargar_ins()
+        if sel and self.tbl_ins.exists(sel[0]):
+            self.tbl_ins.selection_set(sel[0])
+            self.tbl_ins.see(sel[0])
     def _cargar_ins(self):
         for item in self.tbl_ins.get_children():
             self.tbl_ins.delete(item)
@@ -1157,7 +1176,21 @@ class VentanaObra(tk.Toplevel):
         cat   = self.maestro["insumos"]
         total = 0.0
         falt  = 0
-        for cod_ins, datos in sorted(insumos.items()):
+        # Orden elegido con los encabezados Código / Insumo / Subtotal
+        col, desc = getattr(self, "_orden_ins", ("cod", False))
+        def _sub(cod):
+            p = self._precios.get(cod)
+            return insumos[cod]["cantidad_total"] * p if p and p > 0 else None
+        if col == "nombre":
+            orden = sorted(insumos, key=lambda c: (cat.get(c, {}).get("nombre", c).lower(), c),
+                           reverse=desc)
+        elif col == "subtotal":         # los sin precio siempre al final
+            con = sorted((c for c in insumos if _sub(c) is not None), key=_sub, reverse=desc)
+            orden = con + sorted(c for c in insumos if _sub(c) is None)
+        else:
+            orden = sorted(insumos, reverse=desc)
+        for cod_ins in orden:
+            datos  = insumos[cod_ins]
             nombre = cat.get(cod_ins, {}).get("nombre", cod_ins)
             unidad = datos["unidad"] or cat.get(cod_ins, {}).get("unidad", "")
             cant   = datos["cantidad_total"]
