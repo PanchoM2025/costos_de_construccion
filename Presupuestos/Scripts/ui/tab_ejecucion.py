@@ -164,7 +164,7 @@ class TabEjecucion:
         self.tbl.tag_configure("ins_exceso", background="#f7f7f7", foreground=COLOR_ROJO,
                                font=FUENTE_S)
         self.tbl.bind("<Button-3>", self._menu_tarea)
-        self.tbl.bind("<ButtonRelease-1>", self._clic_tarea)
+        self.tbl.bind("<Double-1>", self._clic_tarea)   # el clic simple solo selecciona
         self.tbl.bind("<<TreeviewOpen>>", lambda _: self._abiertos.add(self.tbl.focus()))
         self.tbl.bind("<<TreeviewClose>>",
                       lambda _: self._abiertos.discard(self.tbl.focus()))
@@ -346,7 +346,8 @@ class TabEjecucion:
                 _fmt(f["saldo"]) if abs(f["saldo"]) > 1e-6 else "0", ""))
 
     def _clic_tarea(self, event):
-        """Clic en rubro / ítem / descripción de una tarea: despliega sus insumos."""
+        """Doble clic en rubro / ítem / descripción de una tarea: despliega u oculta
+        sus insumos (el clic simple solo selecciona, para marcar estados)."""
         if self.tbl.identify_region(event.x, event.y) != "cell":
             return
         iid = self.tbl.identify_row(event.y)
