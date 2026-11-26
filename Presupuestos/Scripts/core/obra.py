@@ -203,7 +203,7 @@ def conectar_base_particular(carpeta_data: Path) -> sqlite3.Connection:
 
 
 def _separar_variante(cod: str) -> tuple[str, str]:
-    if cod and cod[-1] in ('S', 'E', 'X', 'T', 'M'):
+    if cod and cod[-1] in ('S', 'E', 'X', 'T', 'M', 'W'):
         return cod[:-1], cod[-1]
     return cod, ' '
 

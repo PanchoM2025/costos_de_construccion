@@ -8,10 +8,14 @@ Criterio:
     la mano de obra (y los equipos que trae el subcontratista) por un insumo
     de subcontrato. Su precio = suma de precio x cantidad de los insumos de la
     tarea base que la S no tiene.
-  - Variante E: subcontrato sin elaboración de mezcla en obra.
-    Su precio = FACTOR_E x precio del subcontrato S.
-  - Variante M (albañilería): subcontrato con mezcla premezclada.
-    Su precio = FACTOR_M x precio del subcontrato S.
+  - Variantes con descuento: el porcentaje se aplica al costo de las horas de
+    oficial y ayudante de la tarea base; los equipos que trae el subcontratista
+    (los demás insumos que la S reemplaza) se suman al 100 %.
+      E: subcontrato sin elaboración de mezcla en obra (FACTOR_E).
+      M (albañilería): subcontrato con mezcla premezclada (FACTOR_M).
+      X de los pisos de H°A° (tareas con X y sin E): subcontrato con hormigón
+        elaborado (FACTOR_X). Las X de estructura (que conviven con la E) se
+        siguen cargando a mano.
 
 Lo usan el botón "Recalcular subcontratos" de la ventana de la obra y el
 script recalcular_subcontratos.py.
@@ -20,6 +24,7 @@ from pathlib import Path
 
 FACTOR_E = 0.80
 FACTOR_M = 0.90
+FACTOR_X = 0.80
 _PREFIJOS_SUBCONTRATO = ("subcontrato", "m. de obra", "mat. y mdeo")
 
 
@@ -70,17 +75,31 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
                           for x in reemplazados)
         detalle.append((b + "S", sub_s, calc, v_s))
 
-        # Variantes que valen un porcentaje de la S: E (hormigón) y M (premezclado)
-        for letra, factor in (("E", factor_e), ("M", factor_m)):
+        # Variantes con descuento: E (hormigón), M (premezclado) y X de los pisos de
+        # H°A° (las que no tienen E). El porcentaje se aplica solo al costo de las
+        # horas de oficial y ayudante de la tarea base; los equipos que trae el
+        # subcontratista (p. ej. el alquiler de la alisadora) van al 100 %.
+        cat = maestro["insumos"]
+        es_mo = lambda c: cat.get(c, {}).get("nombre", "").strip().lower() \
+                              .startswith(("oficial", "ayudante"))
+        mo = round(sum(precios[x["cod_ins"]] * x["cantidad"]
+                       for x in reemplazados if es_mo(x["cod_ins"])), 2)
+        equipos = round(v_s - mo, 2)
+        for letra, factor in (("E", factor_e), ("M", factor_m), ("X", FACTOR_X)):
             if b + letra not in tareas:
                 continue
+            if letra == "X" and b + "E" in tareas:
+                continue    # X de estructura: precio a mano
             sub_v = _insumo_subcontrato(maestro, b + letra, cods_base)
             if not sub_v:
                 avisos.append(f"{b}{letra}: no se encontró un único insumo de subcontrato.")
                 continue
-            v = round(v_s * factor, 2)
+            v = round(mo * factor + equipos, 2)
             valores[sub_v] = v
-            detalle.append((b + letra, sub_v, f"{factor:.0%} × {v_s:,.2f}", v))
+            calc = f"{factor:.0%} × MdeO {mo:,.2f}"
+            if equipos:
+                calc += f" + equipos {equipos:,.2f}"
+            detalle.append((b + letra, sub_v, calc, v))
     return valores, detalle, avisos
 
 

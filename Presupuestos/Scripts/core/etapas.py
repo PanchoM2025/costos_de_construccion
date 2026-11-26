@@ -573,7 +573,8 @@ def ruta_etapa(carpeta_data: Path, numero: int) -> Path:
 
 VARIANTE_TXT = {"": "Personal propio", "S": "Subcontrato de MdeO",
                 "E": "Hormigón elaborado", "T": "Subcontrato total",
-                "M": "Premezclado + subcontrato MdeO"}
+                "M": "Premezclado + subcontrato MdeO",
+                "W": "H° elaborado + MdeO propia"}
 
 
 def nombre_etapa(etapa: dict) -> str:
@@ -619,10 +620,11 @@ def eliminar_variante(carpeta_data: Path, numero: int, variante: int):
 
 
 def variantes_tarea(cod_tar: str, incidencias: dict) -> list:
-    """Variantes que se pueden elegir: S, E y T en hormigón (las tareas que tienen E);
-    S y M (premezclado, solo albañilería) en las demás. Incluye '' (personal propio)
-    para poder volver."""
-    letras = ("S", "E", "T") if f"{cod_tar}E" in incidencias else ("S", "M")
+    """Variantes que se pueden elegir: S, E, X, W y T en hormigón (las tareas que tienen
+    E o X, como los pisos de H°A°); S, M (premezclado, albañilería) y W en las demás.
+    Solo se ofrecen las que existen. Incluye '' (personal propio) para poder volver."""
+    hormigon = f"{cod_tar}E" in incidencias or f"{cod_tar}X" in incidencias
+    letras = ("S", "E", "X", "W", "T") if hormigon else ("S", "M", "W")
     return [v for v in ("",) + letras if cod_incidencias(cod_tar, v) in incidencias]
 
 

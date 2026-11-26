@@ -88,7 +88,7 @@ def _descripciones_parecidas(conn, desc, cod_propio="", id_tarea_base=None, umbr
     n = _normalizar_desc(desc)
     if not n:
         return []
-    letras = "SETXM"
+    letras = "SETXMW"
     base_cod = cod_propio[:-1] if cod_propio[-1:] in letras and len(cod_propio) > 1 else cod_propio
     cols = {r[1] for r in conn.execute("PRAGMA table_info(tareas)")}
     c_base = "id_tarea_base" if "id_tarea_base" in cols else "NULL"
