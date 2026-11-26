@@ -30,6 +30,22 @@ FACTOR_X = 0.80
 FACTOR_S = {"5170": 0.80}    # Juntas con Siding
 # Tareas cuyos subcontratos tienen precio fijado a mano: el recálculo no los toca.
 PRECIO_FIJO = {"0115"}       # 200115 Emparejamiento superficial = $1.000
+# Plateas, pisos y carpeta de H°A° (2026-11-26, planilla Obra001/Horas_MdeO_Pisos_HA.xlsx):
+# {variante: (tarea de referencia, factor)} → precio = factor × costo de las horas de
+# oficial y ayudante de la tarea de referencia. Tiene prioridad sobre el cálculo general.
+#   S de plateas = 1,5 × base; E = 1,5 × W; S de pisos fratazados = 1,5 × W (siempre
+#   con H° elaborado); X de pisos alisados = precio de mercado = 1,20 × 5166W (0,15 al
+#   95 %, 0,12 al 90 %); la carpeta E = piso de 0,12 (mismas tareas fijas).
+REGLAS_PRECIO = {
+    "1161S": ("1161", 1.5),  "1161E": ("1161W", 1.5),
+    "1162S": ("1162", 1.5),  "1162E": ("1162W", 1.5),
+    "1163S": ("1163", 1.5),  "1163E": ("1163W", 1.5),
+    "5162S": ("5162W", 1.5), "5163S": ("5163W", 1.5),
+    "5166X": ("5166W", 1.20),
+    "5165X": ("5166W", 1.20 * 0.95),
+    "5164X": ("5166W", 1.20 * 0.90),
+    "1250E": ("5166W", 1.20 * 0.90),
+}
 _PREFIJOS_SUBCONTRATO = ("subcontrato", "m. de obra", "mat. y mdeo")
 
 
@@ -56,6 +72,9 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
     bases = sorted({it["cod_tar"] for it in items_presupuesto
                     if not it.get("es_rubro") and it.get("cod_tar")})
     valores, detalle, avisos = {}, [], []
+    cat = maestro["insumos"]
+    es_mo = lambda c: cat.get(c, {}).get("nombre", "").strip().lower() \
+                          .startswith(("oficial", "ayudante"))
     for b in bases:
         if b not in inc or b + "S" not in tareas or b in PRECIO_FIJO:
             continue
@@ -80,9 +99,6 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
         # H°A° (las que no tienen E). El porcentaje se aplica solo al costo de las
         # horas de oficial y ayudante de la tarea base; los equipos que trae el
         # subcontratista (p. ej. el alquiler de la alisadora) van al 100 %.
-        cat = maestro["insumos"]
-        es_mo = lambda c: cat.get(c, {}).get("nombre", "").strip().lower() \
-                              .startswith(("oficial", "ayudante"))
         mo = round(sum(precios[x["cod_ins"]] * x["cantidad"]
                        for x in reemplazados if es_mo(x["cod_ins"])), 2)
         equipos = round(v_s - mo, 2)
@@ -112,6 +128,26 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
             if equipos:
                 calc += f" + equipos {equipos:,.2f}"
             detalle.append((b + letra, sub_v, calc, v))
+
+    # Reglas propias de plateas / pisos / carpeta: reemplazan lo calculado arriba.
+    for var, (ref, f) in REGLAS_PRECIO.items():
+        b = var[:-1]
+        if b not in bases or var not in tareas or ref not in inc:
+            continue
+        sub_v = _insumo_subcontrato(maestro, var, {x["cod_ins"] for x in inc.get(b, [])})
+        if not sub_v:
+            avisos.append(f"{var}: no se encontró un único insumo de subcontrato.")
+            continue
+        horas = [x for x in inc[ref] if es_mo(x["cod_ins"])]
+        faltan = [x["cod_ins"] for x in horas if not precios.get(x["cod_ins"])]
+        if faltan:
+            avisos.append(f"{var}: falta el precio de {', '.join(faltan)}.")
+            continue
+        mo_ref = round(sum(precios[x["cod_ins"]] * x["cantidad"] for x in horas), 2)
+        v = round(mo_ref * f, 2)
+        valores[sub_v] = v
+        detalle = [d for d in detalle if d[0] != var]
+        detalle.append((var, sub_v, f"{f:.2f} × MdeO {ref} {mo_ref:,.2f}", v))
     return valores, detalle, avisos
 
 

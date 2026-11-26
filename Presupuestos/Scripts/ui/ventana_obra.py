@@ -232,7 +232,7 @@ class VentanaObra(tk.Toplevel):
             ("S", "MdeO c/elabor. manual (Madera, clavos y alambre)"),
             ("E", "MdeO sin elabor. manual (Madera, clavos y alambre)"),
             ("X", "MdeO sin elaboración manual"),
-            ("W", "MdeO propia con H° elaborado (Ayudante al 80%)"),
+            ("W", "MdeO propia con H° elaborado (Ayudante − 2 h por m³ de H°)"),
             ("T", "MdeO y Materiales"),
         ])
         _bloque("Todos los demás Rubros:", [
