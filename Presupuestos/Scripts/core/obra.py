@@ -315,6 +315,10 @@ def cargar_maestro_desde_db(carpeta_data: Path) -> dict:
             "unidad":   row["unidad"] or "",
             "cantidad": row["cantidad"] or 0.0,
         })
+    # Los insumos de cada tarea, ordenados por código (así se ven en el presupuesto,
+    # el Excel exportado, el Original y las etapas).
+    for lista in incidencias.values():
+        lista.sort(key=lambda x: x["cod_ins"])
 
     conn.close()
 
