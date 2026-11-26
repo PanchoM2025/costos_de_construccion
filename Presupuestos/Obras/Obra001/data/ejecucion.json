@@ -3,7 +3,7 @@
     "archivo": "obra000.json",
     "version": 0,
     "archivo_precios": "PU_2026-11-02.xlsx",
-    "fecha": "2026-11-26 10:45",
+    "fecha": "2026-11-26 13:47",
     "rubros": {
       "01": "Trabajos preparatorios",
       "02": "Cordón de Contención",
@@ -280,7 +280,7 @@
         "cod_tar": "5165",
         "subcontrato": "W",
         "cantidad": 630.0,
-        "pu": 142675.0,
+        "pu": 140225.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -303,7 +303,7 @@
             "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 6mm Q188.",
             "unidad": "Kg",
             "incid": 3.3,
-            "precio": 3500.0
+            "precio": 3000.0
           },
           {
             "cod_ins": "1212",
@@ -317,7 +317,7 @@
             "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
             "unidad": "m3",
             "incid": 0.16,
-            "precio": 485000.0
+            "precio": 480000.0
           },
           {
             "cod_ins": "1900",
@@ -353,35 +353,35 @@
         "clave": "04.02",
         "rubro": "04",
         "item": "02",
-        "descripcion": "Aserrado y tomado de juntas piso 0,15",
+        "descripcion": "Juntas perimetrales c/Siding",
         "unidad": "ml",
-        "cod_tar": "5174S",
+        "cod_tar": "5170",
         "subcontrato": "",
-        "cantidad": 280.0,
-        "pu": 7380.0,
+        "cantidad": 505.0,
+        "pu": 2708.4,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
           {
-            "cod_ins": "505167",
-            "nombre": "Subcontrato de Aserrado y Tomado de juntas",
-            "unidad": "ml",
-            "incid": 1.0,
-            "precio": 180.0
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.08,
+            "precio": 15000.0
           },
           {
-            "cod_ins": "5165",
-            "nombre": "Sellador Sikaflex PRO-3",
-            "unidad": "lt",
-            "incid": 0.07,
-            "precio": 60000.0
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.15,
+            "precio": 10000.0
           },
           {
-            "cod_ins": "5166",
-            "nombre": "Fondo junta polietileno celda cerrada 3/8\"",
+            "cod_ins": "2500",
+            "nombre": "Siding cementicio (360x20x8)",
             "unidad": "ml",
-            "incid": 1.0,
-            "precio": 3000.0
+            "incid": 1.05,
+            "precio": 8.0
           }
         ]
       },
@@ -394,7 +394,7 @@
         "cod_tar": "1250",
         "subcontrato": "W",
         "cantidad": 693.0,
-        "pu": 48690.0,
+        "pu": 46455.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -417,7 +417,7 @@
             "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 5mm Q131.",
             "unidad": "Kg",
             "incid": 2.8,
-            "precio": 3500.0
+            "precio": 2800.0
           },
           {
             "cod_ins": "1180",
@@ -445,7 +445,7 @@
             "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
             "unidad": "m3",
             "incid": 0.055,
-            "precio": 485000.0
+            "precio": 480000.0
           },
           {
             "cod_ins": "1900",
@@ -537,7 +537,7 @@
         "cod_tar": "1250",
         "subcontrato": "W",
         "cantidad": 693.0,
-        "pu": 48690.0,
+        "pu": 46455.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -560,7 +560,7 @@
             "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 5mm Q131.",
             "unidad": "Kg",
             "incid": 2.8,
-            "precio": 3500.0
+            "precio": 2800.0
           },
           {
             "cod_ins": "1180",
@@ -588,7 +588,7 @@
             "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
             "unidad": "m3",
             "incid": 0.055,
-            "precio": 485000.0
+            "precio": 480000.0
           },
           {
             "cod_ins": "1900",
@@ -881,7 +881,7 @@
     "precios": {
       "000114": 15000.0,
       "000116": 10000.0,
-      "1131": 3500.0,
+      "1131": 3000.0,
       "1411": 300.0,
       "1511": 180000.0,
       "1630": 200000.0,
@@ -895,7 +895,7 @@
       "202651": 25050.0,
       "505169": 9000.0,
       "5172": 20000.0,
-      "1821": 485000.0,
+      "1821": 480000.0,
       "102162": 27600.0,
       "102351": 672000.0,
       "102250": 8400.0,
@@ -952,10 +952,11 @@
       "5166": 3000.0,
       "5167": 80000.0,
       "2433": 350.0,
-      "1132": 3500.0,
+      "1132": 2800.0,
       "2230": 400.0,
       "2282": 400.0,
-      "2283": 400.0
+      "2283": 400.0,
+      "2500": 8.0
     }
   },
   "estados": {
@@ -965,7 +966,7 @@
     "03.02": "en_curso",
     "03.03": "en_curso",
     "04.01": "a_realizar",
-    "04.02": "en_curso",
+    "04.02": "a_realizar",
     "05.01": "en_curso",
     "05.02": "en_curso",
     "05.03": "en_curso",
