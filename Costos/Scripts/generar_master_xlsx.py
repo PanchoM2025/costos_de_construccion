@@ -145,9 +145,11 @@ def main():
                 'Variante', 'Tarea base', 'Cant. insumos'],
                [12, 10, 8, 8, 30, 10, 35, 55, 10, 10, 12, 14], filas_t, centradas=(10, 12))
 
-    usos = dict(conn.execute("SELECT cod_ins, COUNT(*) FROM incidencias GROUP BY cod_ins"))
+    usos = dict(conn.execute("SELECT i.cod_ins, COUNT(*) FROM incidencias i JOIN tareas t ON t.cod_tar = i.cod_tar "
+                              "WHERE COALESCE(t.activo, 1) = 1 GROUP BY i.cod_ins"))
     filas_i = [(c, i, d, u, usos.get(c, 0)) for c, i, d, u in
-               conn.execute("SELECT cod_ins, id_insumo, descripcion, unidad FROM insumos ORDER BY cod_ins")]
+               conn.execute("SELECT cod_ins, id_insumo, descripcion, unidad FROM insumos "
+                            "WHERE COALESCE(activo, 1) = 1 ORDER BY cod_ins")]
     hoja_plana(wb.create_sheet('Insumos'), ['COD_INS', 'ID_Insumo', 'Descripción', 'Unidad', 'Tareas que lo usan'],
                [12, 11, 70, 10, 18], filas_i, centradas=(5,))
     wb.save(OUT)

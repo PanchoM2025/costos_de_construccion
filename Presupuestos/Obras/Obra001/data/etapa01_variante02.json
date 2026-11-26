@@ -1,0 +1,391 @@
+{
+  "numero": 1,
+  "nombre": "Carpetas Alisadas MdeO propia",
+  "fecha": "2026-11-26",
+  "archivo_precios": "PU_2026-11-02.xlsx",
+  "precios": {
+    "000114": 15000.0,
+    "000116": 10000.0,
+    "1132": 2800.0,
+    "1180": 300.0,
+    "1212": 4500.0,
+    "1700": 500.0,
+    "1821": 480000.0,
+    "1900": 5000.0,
+    "505169": 9000.0,
+    "5169": 2500.0,
+    "505167": 360.0,
+    "5167": 80000.0
+  },
+  "items": [
+    {
+      "clave": "05.01",
+      "rubro": "05",
+      "item": "01",
+      "descripcion": "Carpeta armada -1",
+      "unidad": "m2",
+      "cod_tar": "1250",
+      "subcontrato": "W",
+      "cantidad": 693.0,
+      "pu": 48755.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "000114",
+          "nombre": "Oficial.",
+          "unidad": "hs",
+          "incid_base": 0.4,
+          "incid": 0.4,
+          "precio_base": 15000.0,
+          "precio": 15000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "000116",
+          "nombre": "Ayudante.",
+          "unidad": "hs",
+          "incid_base": 0.56,
+          "incid": 0.56,
+          "precio_base": 10000.0,
+          "precio": 10000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1132",
+          "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 5mm Q131.",
+          "unidad": "Kg",
+          "incid_base": 2.8,
+          "incid": 2.8,
+          "precio_base": 2800.0,
+          "precio": 2800.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1180",
+          "nombre": "Separador Caballete Hormigón Losa St/25",
+          "unidad": "un",
+          "incid_base": 8.0,
+          "incid": 8.0,
+          "precio_base": 300.0,
+          "precio": 300.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1212",
+          "nombre": "Alambre negro recocido Nro. 16.",
+          "unidad": "Kg",
+          "incid_base": 0.02,
+          "incid": 0.02,
+          "precio_base": 4500.0,
+          "precio": 4500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1700",
+          "nombre": "Ligante cementicio SikaCim Haftemulsion",
+          "unidad": "Lt",
+          "incid_base": 0.3,
+          "incid": 0.3,
+          "precio_base": 500.0,
+          "precio": 500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1821",
+          "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
+          "unidad": "m3",
+          "incid_base": 0.055,
+          "incid": 0.055,
+          "precio_base": 480000.0,
+          "precio": 480000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1900",
+          "nombre": "Alquiler Bomba Hormigón Elaborado",
+          "unidad": "m3",
+          "incid_base": 0.055,
+          "incid": 0.055,
+          "precio_base": 5000.0,
+          "precio": 5000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    },
+    {
+      "clave": "05.02",
+      "rubro": "05",
+      "item": "02",
+      "descripcion": "Alisado mecánico helicóptero -1",
+      "unidad": "m2",
+      "cod_tar": "5169",
+      "subcontrato": "S",
+      "cantidad": 693.0,
+      "pu": 19000.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "505169",
+          "nombre": "Subcontrato Alisado mecánico pisos industriales",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 9000.0,
+          "precio": 9000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "5169",
+          "nombre": "Endurecedor no metálico color para pisos",
+          "unidad": "Kg",
+          "incid_base": 4.0,
+          "incid": 4.0,
+          "precio_base": 2500.0,
+          "precio": 2500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    },
+    {
+      "clave": "05.03",
+      "rubro": "05",
+      "item": "03",
+      "descripcion": "Aserrado y tomado de juntas carpeta -1",
+      "unidad": "ml",
+      "cod_tar": "5173S",
+      "subcontrato": "",
+      "cantidad": 462.0,
+      "pu": 10760.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "505167",
+          "nombre": "Subcontrato de Aserrado y Tomado de juntas",
+          "unidad": "ml",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 360.0,
+          "precio": 360.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "5167",
+          "nombre": "Relleno epoxi semirrígido Sikadur-51 SL",
+          "unidad": "lt",
+          "incid_base": 0.13,
+          "incid": 0.13,
+          "precio_base": 80000.0,
+          "precio": 80000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    },
+    {
+      "clave": "05.04",
+      "rubro": "05",
+      "item": "04",
+      "descripcion": "Carpeta armada Galpón",
+      "unidad": "m2",
+      "cod_tar": "1250",
+      "subcontrato": "W",
+      "cantidad": 693.0,
+      "pu": 48755.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "000114",
+          "nombre": "Oficial.",
+          "unidad": "hs",
+          "incid_base": 0.4,
+          "incid": 0.4,
+          "precio_base": 15000.0,
+          "precio": 15000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "000116",
+          "nombre": "Ayudante.",
+          "unidad": "hs",
+          "incid_base": 0.56,
+          "incid": 0.56,
+          "precio_base": 10000.0,
+          "precio": 10000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1132",
+          "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 5mm Q131.",
+          "unidad": "Kg",
+          "incid_base": 2.8,
+          "incid": 2.8,
+          "precio_base": 2800.0,
+          "precio": 2800.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1180",
+          "nombre": "Separador Caballete Hormigón Losa St/25",
+          "unidad": "un",
+          "incid_base": 8.0,
+          "incid": 8.0,
+          "precio_base": 300.0,
+          "precio": 300.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1212",
+          "nombre": "Alambre negro recocido Nro. 16.",
+          "unidad": "Kg",
+          "incid_base": 0.02,
+          "incid": 0.02,
+          "precio_base": 4500.0,
+          "precio": 4500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1700",
+          "nombre": "Ligante cementicio SikaCim Haftemulsion",
+          "unidad": "Lt",
+          "incid_base": 0.3,
+          "incid": 0.3,
+          "precio_base": 500.0,
+          "precio": 500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1821",
+          "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
+          "unidad": "m3",
+          "incid_base": 0.055,
+          "incid": 0.055,
+          "precio_base": 480000.0,
+          "precio": 480000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1900",
+          "nombre": "Alquiler Bomba Hormigón Elaborado",
+          "unidad": "m3",
+          "incid_base": 0.055,
+          "incid": 0.055,
+          "precio_base": 5000.0,
+          "precio": 5000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    },
+    {
+      "clave": "05.05",
+      "rubro": "05",
+      "item": "05",
+      "descripcion": "Alisado mecánico helicóptero Galpón",
+      "unidad": "m2",
+      "cod_tar": "5169",
+      "subcontrato": "S",
+      "cantidad": 693.0,
+      "pu": 19000.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "505169",
+          "nombre": "Subcontrato Alisado mecánico pisos industriales",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 9000.0,
+          "precio": 9000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "5169",
+          "nombre": "Endurecedor no metálico color para pisos",
+          "unidad": "Kg",
+          "incid_base": 4.0,
+          "incid": 4.0,
+          "precio_base": 2500.0,
+          "precio": 2500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    },
+    {
+      "clave": "05.06",
+      "rubro": "05",
+      "item": "06",
+      "descripcion": "Aserrado y tomado de juntas carpeta Galpón",
+      "unidad": "ml",
+      "cod_tar": "5173S",
+      "subcontrato": "",
+      "cantidad": 462.0,
+      "pu": 10760.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "505167",
+          "nombre": "Subcontrato de Aserrado y Tomado de juntas",
+          "unidad": "ml",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 360.0,
+          "precio": 360.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "5167",
+          "nombre": "Relleno epoxi semirrígido Sikadur-51 SL",
+          "unidad": "lt",
+          "incid_base": 0.13,
+          "incid": 0.13,
+          "precio_base": 80000.0,
+          "precio": 80000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    }
+  ],
+  "total": 103850670.0,
+  "guardado": "2026-11-26 18:48",
+  "variante": 2
+}

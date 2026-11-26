@@ -401,7 +401,7 @@
         "cod_tar": "1250",
         "subcontrato": "W",
         "cantidad": 693.0,
-        "pu": 42955.0,
+        "pu": 48755.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -409,14 +409,14 @@
             "cod_ins": "000114",
             "nombre": "Oficial.",
             "unidad": "hs",
-            "incid": 0.2,
+            "incid": 0.4,
             "precio": 15000.0
           },
           {
             "cod_ins": "000116",
             "nombre": "Ayudante.",
             "unidad": "hs",
-            "incid": 0.28,
+            "incid": 0.56,
             "precio": 10000.0
           },
           {
@@ -544,7 +544,7 @@
         "cod_tar": "1250",
         "subcontrato": "W",
         "cantidad": 693.0,
-        "pu": 42955.0,
+        "pu": 48755.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -552,14 +552,14 @@
             "cod_ins": "000114",
             "nombre": "Oficial.",
             "unidad": "hs",
-            "incid": 0.2,
+            "incid": 0.4,
             "precio": 15000.0
           },
           {
             "cod_ins": "000116",
             "nombre": "Ayudante.",
             "unidad": "hs",
-            "incid": 0.28,
+            "incid": 0.56,
             "precio": 10000.0
           },
           {
@@ -975,12 +975,12 @@
     "03.03": "a_realizar",
     "04.01": "a_realizar",
     "04.02": "a_realizar",
-    "05.01": "a_realizar",
-    "05.02": "a_realizar",
-    "05.03": "a_realizar",
-    "05.04": "a_realizar",
-    "05.05": "a_realizar",
-    "05.06": "a_realizar",
+    "05.01": "en_curso",
+    "05.02": "en_curso",
+    "05.03": "en_curso",
+    "05.04": "en_curso",
+    "05.05": "en_curso",
+    "05.06": "en_curso",
     "06.01": "a_realizar",
     "07.01": "a_realizar",
     "07.02": "a_realizar"

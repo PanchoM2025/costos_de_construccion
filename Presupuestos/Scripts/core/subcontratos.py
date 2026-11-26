@@ -34,17 +34,17 @@ PRECIO_FIJO = {"0115"}       # 200115 Emparejamiento superficial = $1.000
 # {variante: (tarea de referencia, factor)} → precio = factor × costo de las horas de
 # oficial y ayudante de la tarea de referencia. Tiene prioridad sobre el cálculo general.
 #   S de plateas = 1,5 × base; E = 1,5 × W; S de pisos = 1,5 × W (siempre
-#   con H° elaborado); X de pisos alisados = precio de mercado = 1,20 × 5166W (0,15 al
-#   95 %, 0,12 al 90 %); la carpeta E = piso de 0,12 (mismas tareas fijas).
+#   con H° elaborado); E de pisos alisados = precio de mercado = 1,20 × 5166W (0,15 al
+#   95 %, 0,12 al 90 %); la carpeta E = piso 5164E (mismas tareas fijas).
 REGLAS_PRECIO = {
     "1161S": ("1161", 1.5),  "1161E": ("1161W", 1.5),
     "1162S": ("1162", 1.5),  "1162E": ("1162W", 1.5),
     "1163S": ("1163", 1.5),  "1163E": ("1163W", 1.5),
     "5162S": ("5162W", 1.5), "5163S": ("5163W", 1.5),
     "5164S": ("5164W", 1.5), "5165S": ("5165W", 1.5), "5166S": ("5166W", 1.5),
-    "5166X": ("5166W", 1.20),
-    "5165X": ("5166W", 1.20 * 0.95),
-    "5164X": ("5166W", 1.20 * 0.90),
+    "5166E": ("5166W", 1.20),
+    "5165E": ("5166W", 1.20 * 0.95),
+    "5164E": ("5166W", 1.20 * 0.90),
     "1250E": ("5166W", 1.20 * 0.90),
 }
 _PREFIJOS_SUBCONTRATO = ("subcontrato", "m. de obra", "mat. y mdeo")
