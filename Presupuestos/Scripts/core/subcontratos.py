@@ -33,7 +33,7 @@ PRECIO_FIJO = {"0115"}       # 200115 Emparejamiento superficial = $1.000
 # Plateas, pisos y carpeta de H°A° (2026-11-26, planilla Obra001/Horas_MdeO_Pisos_HA.xlsx):
 # {variante: (tarea de referencia, factor)} → precio = factor × costo de las horas de
 # oficial y ayudante de la tarea de referencia. Tiene prioridad sobre el cálculo general.
-#   S de plateas = 1,5 × base; E = 1,5 × W; S de pisos fratazados = 1,5 × W (siempre
+#   S de plateas = 1,5 × base; E = 1,5 × W; S de pisos = 1,5 × W (siempre
 #   con H° elaborado); X de pisos alisados = precio de mercado = 1,20 × 5166W (0,15 al
 #   95 %, 0,12 al 90 %); la carpeta E = piso de 0,12 (mismas tareas fijas).
 REGLAS_PRECIO = {
@@ -41,6 +41,7 @@ REGLAS_PRECIO = {
     "1162S": ("1162", 1.5),  "1162E": ("1162W", 1.5),
     "1163S": ("1163", 1.5),  "1163E": ("1163W", 1.5),
     "5162S": ("5162W", 1.5), "5163S": ("5163W", 1.5),
+    "5164S": ("5164W", 1.5), "5165S": ("5165W", 1.5), "5166S": ("5166W", 1.5),
     "5166X": ("5166W", 1.20),
     "5165X": ("5166W", 1.20 * 0.95),
     "5164X": ("5166W", 1.20 * 0.90),
