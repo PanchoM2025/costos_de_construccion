@@ -271,9 +271,16 @@ def cargar_maestro_desde_db(carpeta_data: Path) -> dict:
     tareas_por_rubro = {r: [] for r in rubros_ui}
     tareas_por_cod   = {}
 
+    # Las tareas desactivadas (activo = 0) no se cargan: no aparecen en el selector
+    # ni como variante, y sus incidencias tampoco.
+    inactivas = set()
     for row in cur.execute(
-            "SELECT cod_tar, descripcion, unidad, id_rs FROM tareas ORDER BY cod_tar"
+            "SELECT cod_tar, descripcion, unidad, id_rs, COALESCE(activo, 1) AS activo "
+            "FROM tareas ORDER BY cod_tar"
     ).fetchall():
+        if not row["activo"]:
+            inactivas.add(row["cod_tar"])
+            continue
         base, variante = _separar_variante(row["cod_tar"])
         rubro_padre    = id_rs_to_padre(row["id_rs"])
         if rubro_padre is None:
@@ -308,6 +315,8 @@ def cargar_maestro_desde_db(carpeta_data: Path) -> dict:
     incidencias = {}
     for row in cur.execute("SELECT cod_tar, cod_ins, cantidad, unidad FROM incidencias").fetchall():
         cod_tar = row["cod_tar"]
+        if cod_tar in inactivas:
+            continue
         if cod_tar not in incidencias:
             incidencias[cod_tar] = []
         incidencias[cod_tar].append({

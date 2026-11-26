@@ -49,7 +49,8 @@ def cargar(conn):
     rubros = conn.execute("SELECT cod_rubro, designacion, es_padre, cod_padre, id_rs_ini, id_rs_fin FROM rubros").fetchall()
     padres = sorted([r for r in rubros if r[2] == 1], key=lambda r: clave_rubro(r[0]))
     subs = [r for r in rubros if r[2] != 1]
-    tareas = conn.execute("SELECT cod_tar, id_tarea, id_rs, descripcion, unidad, variante, id_tarea_base, orden FROM tareas ORDER BY orden, cod_tar").fetchall()
+    tareas = conn.execute("SELECT cod_tar, id_tarea, id_rs, descripcion, unidad, variante, id_tarea_base, orden FROM tareas "
+                          "WHERE COALESCE(activo, 1) = 1 ORDER BY orden, cod_tar").fetchall()   # sin las desactivadas
     incid = {}
     for cod_tar, cod_ins, desc, unid, cant in conn.execute(
             """SELECT i.cod_tar, i.cod_ins, s.descripcion, COALESCE(s.unidad, i.unidad, ''), i.cantidad
