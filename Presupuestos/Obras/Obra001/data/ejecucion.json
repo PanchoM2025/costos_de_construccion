@@ -21,18 +21,18 @@
         "descripcion": "Nivelar, compactar y emparejar",
         "unidad": "m2",
         "cod_tar": "0115",
-        "subcontrato": "S",
+        "subcontrato": "",
         "cantidad": 630.0,
-        "pu": 1000.0,
+        "pu": 3000.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
           {
-            "cod_ins": "200115",
-            "nombre": "M. de Obra Emparejamiento superficial",
-            "unidad": "m2",
-            "incid": 1.0,
-            "precio": 1000.0
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.3,
+            "precio": 10000.0
           }
         ]
       },
@@ -358,7 +358,7 @@
         "cod_tar": "5170",
         "subcontrato": "",
         "cantidad": 505.0,
-        "pu": 2708.4,
+        "pu": 7950.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -378,10 +378,10 @@
           },
           {
             "cod_ins": "2500",
-            "nombre": "Siding cementicio (360x20x8)",
+            "nombre": "Siding cementicio (360x19x6)",
             "unidad": "ml",
             "incid": 1.05,
-            "precio": 8.0
+            "precio": 5000.0
           }
         ]
       },
@@ -956,23 +956,24 @@
       "2230": 400.0,
       "2282": 400.0,
       "2283": 400.0,
-      "2500": 8.0
-    }
+      "2500": 5000.0
+    },
+    "precios_actualizados": "2026-11-26 14:24"
   },
   "estados": {
-    "01.01": "en_curso",
-    "02.01": "en_curso",
-    "03.01": "en_curso",
-    "03.02": "en_curso",
-    "03.03": "en_curso",
+    "01.01": "a_realizar",
+    "02.01": "a_realizar",
+    "03.01": "a_realizar",
+    "03.02": "a_realizar",
+    "03.03": "a_realizar",
     "04.01": "a_realizar",
     "04.02": "a_realizar",
-    "05.01": "en_curso",
-    "05.02": "en_curso",
-    "05.03": "en_curso",
-    "05.04": "en_curso",
-    "05.05": "en_curso",
-    "05.06": "en_curso",
+    "05.01": "a_realizar",
+    "05.02": "a_realizar",
+    "05.03": "a_realizar",
+    "05.04": "a_realizar",
+    "05.05": "a_realizar",
+    "05.06": "a_realizar",
     "06.01": "a_realizar",
     "07.01": "a_realizar",
     "07.02": "a_realizar"
