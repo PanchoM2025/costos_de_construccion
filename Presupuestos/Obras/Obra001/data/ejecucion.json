@@ -23,15 +23,22 @@
         "cod_tar": "0115",
         "subcontrato": "",
         "cantidad": 630.0,
-        "pu": 3000.0,
+        "pu": 2200.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
           {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.04,
+            "precio": 15000.0
+          },
+          {
             "cod_ins": "000116",
             "nombre": "Ayudante.",
             "unidad": "hs",
-            "incid": 0.3,
+            "incid": 0.16,
             "precio": 10000.0
           }
         ]
@@ -280,7 +287,7 @@
         "cod_tar": "5165",
         "subcontrato": "W",
         "cantidad": 630.0,
-        "pu": 140225.0,
+        "pu": 115505.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -288,14 +295,14 @@
             "cod_ins": "000114",
             "nombre": "Oficial.",
             "unidad": "hs",
-            "incid": 1.55,
+            "incid": 0.57,
             "precio": 15000.0
           },
           {
             "cod_ins": "000116",
             "nombre": "Ayudante.",
             "unidad": "hs",
-            "incid": 1.8,
+            "incid": 0.798,
             "precio": 10000.0
           },
           {
@@ -394,7 +401,7 @@
         "cod_tar": "1250",
         "subcontrato": "W",
         "cantidad": 693.0,
-        "pu": 46455.0,
+        "pu": 42955.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -402,14 +409,14 @@
             "cod_ins": "000114",
             "nombre": "Oficial.",
             "unidad": "hs",
-            "incid": 0.3,
+            "incid": 0.2,
             "precio": 15000.0
           },
           {
             "cod_ins": "000116",
             "nombre": "Ayudante.",
             "unidad": "hs",
-            "incid": 0.48,
+            "incid": 0.28,
             "precio": 10000.0
           },
           {
@@ -508,7 +515,7 @@
         "cod_tar": "5173S",
         "subcontrato": "",
         "cantidad": 462.0,
-        "pu": 10580.0,
+        "pu": 10760.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -517,7 +524,7 @@
             "nombre": "Subcontrato de Aserrado y Tomado de juntas",
             "unidad": "ml",
             "incid": 1.0,
-            "precio": 180.0
+            "precio": 360.0
           },
           {
             "cod_ins": "5167",
@@ -537,7 +544,7 @@
         "cod_tar": "1250",
         "subcontrato": "W",
         "cantidad": 693.0,
-        "pu": 46455.0,
+        "pu": 42955.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -545,14 +552,14 @@
             "cod_ins": "000114",
             "nombre": "Oficial.",
             "unidad": "hs",
-            "incid": 0.3,
+            "incid": 0.2,
             "precio": 15000.0
           },
           {
             "cod_ins": "000116",
             "nombre": "Ayudante.",
             "unidad": "hs",
-            "incid": 0.48,
+            "incid": 0.28,
             "precio": 10000.0
           },
           {
@@ -651,7 +658,7 @@
         "cod_tar": "5173S",
         "subcontrato": "",
         "cantidad": 462.0,
-        "pu": 10580.0,
+        "pu": 10760.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -660,7 +667,7 @@
             "nombre": "Subcontrato de Aserrado y Tomado de juntas",
             "unidad": "ml",
             "incid": 1.0,
-            "precio": 180.0
+            "precio": 360.0
           },
           {
             "cod_ins": "5167",
@@ -945,7 +952,7 @@
       "2M2654": 37125.0,
       "2M2671": 35370.0,
       "2M2672": 40230.0,
-      "505167": 180.0,
+      "505167": 360.0,
       "1180": 300.0,
       "1900": 5000.0,
       "5165": 60000.0,
