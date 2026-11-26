@@ -1665,6 +1665,39 @@ class VentanaObra(tk.Toplevel):
         except Exception as e:
             messagebox.showwarning("Precios no guardados", str(e), parent=self)
             return 0
+    def _volcar_precios_en_archivo(self) -> str:
+        """Pasa los precios de la obra (pestaña 3) al PU_*.xlsx vinculado: actualiza
+        los distintos y agrega al final los que faltan. Si hay cambios, deja antes una
+        copia en data/. Devuelve un texto para la barra de estado ('' si no hizo nada)."""
+        ruta = self._ruta_precios
+        if not ruta or not Path(ruta).exists():
+            return ""
+        ruta = Path(ruta)
+        try:
+            en_archivo = cargar_precios(str(ruta))
+        except Exception as e:
+            messagebox.showwarning("Archivo de precios",
+                f"No se pudo leer {ruta.name}:\n{e}", parent=self)
+            return ""
+        nuevos = {c: p for c, p in self._precios.items()
+                  if p and p > 0 and abs((en_archivo.get(c) or 0) - p) > 0.004}
+        if not nuevos:
+            return ""
+        from datetime import datetime
+        from core.subcontratos import volcar_en_archivo
+        bak = self.obra.carpeta_data / \
+            f"{ruta.stem}_antes_guardar_{datetime.now():%Y-%m-%d_%H%M%S}{ruta.suffix}"
+        try:
+            bak.write_bytes(ruta.read_bytes())
+            act, agr = volcar_en_archivo(ruta, nuevos, self.maestro["insumos"])
+        except PermissionError:
+            messagebox.showwarning("Archivo de precios",
+                f"{ruta.name} está abierto en Excel: la obra se guardó, pero los "
+                f"{len(nuevos)} precios nuevos o cambiados no se pasaron al archivo.\n"
+                "Cerralo y volvé a guardar.", parent=self)
+            return ""
+        return f"  {ruta.name}: {act} precios actualizados, {agr} agregados."
+
     def _guardar(self, silencioso=False):
         if self.es_etapa:
             self._guardar_etapa()
@@ -1702,9 +1735,10 @@ class VentanaObra(tk.Toplevel):
                     self.obra.guardar(nueva_version=True, nota=dlg.nota)
             else:
                 self.obra.guardar(nueva_version=False, nota="")
+            txt_pu = self._volcar_precios_en_archivo()
             if not silencioso:
                 ver = f"obra{self.obra.version:03d}.json"
-                self.lbl_st.config(text=f"  Guardado en {ver}.")
+                self.lbl_st.config(text=f"  Guardado en {ver}.{txt_pu}")
         except Exception as e:
             messagebox.showerror("Error al guardar", str(e), parent=self)
 
