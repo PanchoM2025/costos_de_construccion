@@ -7,7 +7,8 @@ Criterio:
   - Variante S: lleva los mismos materiales que la tarea base, pero reemplaza
     la mano de obra (y los equipos que trae el subcontratista) por un insumo
     de subcontrato. Su precio = suma de precio x cantidad de los insumos de la
-    tarea base que la S no tiene.
+    tarea base que la S no tiene. Excepción: las tareas de FACTOR_S llevan
+    solo ese % de las horas de oficial y ayudante (equipos al 100 %).
   - Variantes con descuento: el porcentaje se aplica al costo de las horas de
     oficial y ayudante de la tarea base; los equipos que trae el subcontratista
     (los demás insumos que la S reemplaza) se suman al 100 %.
@@ -25,6 +26,10 @@ from pathlib import Path
 FACTOR_E = 0.80
 FACTOR_M = 0.90
 FACTOR_X = 0.80
+# S que no valen el 100 % de la MdeO de la base: {cod_tarea_base: factor}
+FACTOR_S = {"5170": 0.80}    # Juntas con Siding
+# Tareas cuyos subcontratos tienen precio fijado a mano: el recálculo no los toca.
+PRECIO_FIJO = {"0115"}       # 200115 Emparejamiento superficial = $1.000
 _PREFIJOS_SUBCONTRATO = ("subcontrato", "m. de obra", "mat. y mdeo")
 
 
@@ -52,7 +57,7 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
                     if not it.get("es_rubro") and it.get("cod_tar")})
     valores, detalle, avisos = {}, [], []
     for b in bases:
-        if b not in inc or b + "S" not in tareas:
+        if b not in inc or b + "S" not in tareas or b in PRECIO_FIJO:
             continue
         cods_base = {x["cod_ins"] for x in inc[b]}
         cods_s = {x["cod_ins"] for x in inc.get(b + "S", [])}
@@ -70,10 +75,6 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
                           f"No se recalculó {sub_s} (ni su variante E).")
             continue
         v_s = round(sum(precios[x["cod_ins"]] * x["cantidad"] for x in reemplazados), 2)
-        valores[sub_s] = v_s
-        calc = " + ".join(f"{x['cod_ins']} {x['cantidad']:g}×{precios[x['cod_ins']]:,.0f}"
-                          for x in reemplazados)
-        detalle.append((b + "S", sub_s, calc, v_s))
 
         # Variantes con descuento: E (hormigón), M (premezclado) y X de los pisos de
         # H°A° (las que no tienen E). El porcentaje se aplica solo al costo de las
@@ -85,6 +86,17 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
         mo = round(sum(precios[x["cod_ins"]] * x["cantidad"]
                        for x in reemplazados if es_mo(x["cod_ins"])), 2)
         equipos = round(v_s - mo, 2)
+
+        if b in FACTOR_S:
+            f = FACTOR_S[b]
+            valores[sub_s] = round(mo * f + equipos, 2)
+            calc = f"{f:.0%} × MdeO {mo:,.2f}" + (f" + equipos {equipos:,.2f}" if equipos else "")
+        else:
+            valores[sub_s] = v_s
+            calc = " + ".join(f"{x['cod_ins']} {x['cantidad']:g}×{precios[x['cod_ins']]:,.0f}"
+                              for x in reemplazados)
+        detalle.append((b + "S", sub_s, calc, valores[sub_s]))
+
         for letra, factor in (("E", factor_e), ("M", factor_m), ("X", FACTOR_X)):
             if b + letra not in tareas:
                 continue
