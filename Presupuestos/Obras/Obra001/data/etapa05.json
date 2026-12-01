@@ -1,0 +1,185 @@
+{
+  "numero": 5,
+  "nombre": "Muros de Bloques",
+  "fecha": "2026-12-01",
+  "archivo_precios": "PU_2026-11-02.xlsx",
+  "precios": {
+    "1124": 1920.0,
+    "1212": 4500.0,
+    "1411": 580.0,
+    "1511": 180000.0,
+    "202010": 46700.0,
+    "2132": 3600.0
+  },
+  "items": [
+    {
+      "clave": "02.01",
+      "rubro": "02",
+      "item": "01",
+      "descripcion": "Muro Bloque H\" 0,20",
+      "unidad": "m2",
+      "cod_tar": "2010",
+      "subcontrato": "S",
+      "cantidad": 60.0,
+      "pu": 155206.4,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "1124",
+          "nombre": "H. Torsionado Tek=4200Kgr/cm2 - Diam. 10,0mm.",
+          "unidad": "Kg",
+          "incid_base": 4.07,
+          "incid": 4.07,
+          "precio_base": 1920.0,
+          "precio": 1920.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1212",
+          "nombre": "Alambre negro recocido Nro. 16.",
+          "unidad": "Kg",
+          "incid_base": 0.04,
+          "incid": 0.04,
+          "precio_base": 4500.0,
+          "precio": 4500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1411",
+          "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
+          "unidad": "Kg",
+          "incid_base": 49.5,
+          "incid": 49.5,
+          "precio_base": 580.0,
+          "precio": 580.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1511",
+          "nombre": "Arena gruesa lavada",
+          "unidad": "m3",
+          "incid_base": 0.1155,
+          "incid": 0.1155,
+          "precio_base": 180000.0,
+          "precio": 180000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "202010",
+          "nombre": "M. de Obra Muro de contención bloques H°A° armados",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 28500.0,
+          "precio": 46700.0,
+          "mod_incid": false,
+          "mod_precio": true
+        },
+        {
+          "cod_ins": "2132",
+          "nombre": "Bloque de hormigón 20/20/40",
+          "unidad": "un",
+          "incid_base": 14.17,
+          "incid": 14.17,
+          "precio_base": 3600.0,
+          "precio": 3600.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    },
+    {
+      "clave": "03.01",
+      "rubro": "03",
+      "item": "01",
+      "descripcion": "Muro de contencion en Bloques 0,20",
+      "unidad": "m2",
+      "cod_tar": "2010",
+      "subcontrato": "S",
+      "cantidad": 30.0,
+      "pu": 155206.4,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "1124",
+          "nombre": "H. Torsionado Tek=4200Kgr/cm2 - Diam. 10,0mm.",
+          "unidad": "Kg",
+          "incid_base": 4.07,
+          "incid": 4.07,
+          "precio_base": 1920.0,
+          "precio": 1920.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1212",
+          "nombre": "Alambre negro recocido Nro. 16.",
+          "unidad": "Kg",
+          "incid_base": 0.04,
+          "incid": 0.04,
+          "precio_base": 4500.0,
+          "precio": 4500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1411",
+          "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
+          "unidad": "Kg",
+          "incid_base": 49.5,
+          "incid": 49.5,
+          "precio_base": 580.0,
+          "precio": 580.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1511",
+          "nombre": "Arena gruesa lavada",
+          "unidad": "m3",
+          "incid_base": 0.1155,
+          "incid": 0.1155,
+          "precio_base": 180000.0,
+          "precio": 180000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "202010",
+          "nombre": "M. de Obra Muro de contención bloques H°A° armados",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 46700.0,
+          "precio": 46700.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "2132",
+          "nombre": "Bloque de hormigón 20/20/40",
+          "unidad": "un",
+          "incid_base": 14.17,
+          "incid": 14.17,
+          "precio_base": 3600.0,
+          "precio": 3600.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ],
+      "solo_insumos": false
+    }
+  ],
+  "total": 13968576.0,
+  "guardado": "2026-12-01 16:00"
+}
