@@ -302,14 +302,21 @@ def cargar_maestro_desde_db(carpeta_data: Path) -> dict:
     rubros_con_tareas = [r for r in rubros_ui if tareas_por_rubro.get(r)]
 
     insumos = {}
+    # Unidad de compra (bolsa, panel, barra...) y cuántas unidades técnicas trae.
+    # Las bases viejas no tienen esas columnas: ahí se sigue usando la unidad técnica.
+    cols_ins = {r[1] for r in cur.execute("PRAGMA table_info(insumos)").fetchall()}
+    con_compra = {"unidad_compra", "factor_compra"} <= cols_ins
+    sql_compra = ", unidad_compra, factor_compra" if con_compra else ""
     for row in cur.execute("SELECT cod_ins, descripcion, unidad, "
-                           "COALESCE(activo, 1) AS activo FROM insumos").fetchall():
+                           f"COALESCE(activo, 1) AS activo{sql_compra} FROM insumos").fetchall():
         cod = _normalizar_cod_ins(row["cod_ins"])
         insumos[cod] = {
             "cod":    cod,
             "nombre": row["descripcion"] or "",
             "unidad": row["unidad"] or "",
             "activo": bool(row["activo"]),   # los inactivos no se ofrecen para agregar
+            "unidad_compra": (row["unidad_compra"] or "") if con_compra else "",
+            "factor_compra": (row["factor_compra"] or 0.0) if con_compra else 0.0,
         }
 
     incidencias = {}

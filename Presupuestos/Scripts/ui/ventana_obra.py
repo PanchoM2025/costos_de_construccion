@@ -1195,8 +1195,10 @@ class VentanaObra(tk.Toplevel):
             unidad = datos["unidad"] or cat.get(cod_ins, {}).get("unidad", "")
             cant   = datos["cantidad_total"]
             precio = self._precios.get(cod_ins)
-            if precio and precio > 0:
-                sub   = cant * precio
+            sub    = cant * precio if precio and precio > 0 else None
+            # Se muestra en la unidad de compra (bolsa, panel, barra...), si la tiene
+            unidad, cant, precio, _ = self._a_compra(cod_ins, unidad, cant, precio)
+            if sub is not None:
                 total += sub
                 tag   = "ok"
                 p_str = f"$ {self._fmt_pu(precio)}"
@@ -1223,14 +1225,25 @@ class VentanaObra(tk.Toplevel):
         if not sel:
             return
         cod = sel[0]
-        nombre = self.maestro["insumos"].get(cod, {}).get("nombre", cod)
+        ins    = self.maestro["insumos"].get(cod, {})
+        nombre = ins.get("nombre", cod)
+        # El precio se pide por unidad de compra (bolsa, panel, barra...) si el insumo
+        # la tiene, y se guarda por unidad técnica (kg, m3...), que es lo que usan las
+        # incidencias.
+        f      = ins.get("factor_compra") or 0.0
+        uc     = ins.get("unidad_compra") or ""
+        if f <= 0 or not uc:
+            f, uc = 1.0, ""
         actual = self._precios.get(cod, "")
-        dlg = _DlgVal(self, f"Precio - {cod}", nombre, "", actual, es_precio=True)
+        if actual != "":
+            actual = actual * f
+        titulo = f"Precio - {cod}" + (f"  (por {uc})" if uc else "")
+        dlg = _DlgVal(self, titulo, nombre, "", actual, es_precio=True)
         self.wait_window(dlg)
         if dlg.resultado is None:
             return
         if dlg.resultado > 0:
-            self._precios[cod] = dlg.resultado
+            self._precios[cod] = dlg.resultado / f
         else:
             self._precios.pop(cod, None)
         self._cargar_ins()
@@ -2157,6 +2170,22 @@ class VentanaObra(tk.Toplevel):
         s = f"{v:,.2f}"                          # "1,234.56"
         return s.replace(",", "\x00").replace(".", ",").replace("\x00", ".")  # "1.234,56"
 
+    def _a_compra(self, cod_ins: str, unidad: str, cant: float, precio):
+        """Pasa cantidad y precio de la unidad técnica (kg, m3, l...) a la unidad de
+        compra del insumo (bolsa, panel, barra...), si tiene factor cargado.
+        Devuelve (unidad, cantidad, precio, a_comprar); a_comprar es la cantidad
+        redondeada hacia arriba (None si el insumo no tiene unidad de compra).
+        El subtotal no cambia: cantidad/factor × precio·factor."""
+        import math
+        ins = self.maestro["insumos"].get(cod_ins, {})
+        f   = ins.get("factor_compra") or 0.0
+        uc  = ins.get("unidad_compra") or ""
+        if f <= 0 or not uc:
+            return unidad, cant, precio, None
+        cant_c = cant / f
+        return (uc, cant_c, precio * f if precio is not None else None,
+                math.ceil(round(cant_c, 6)))
+
     @classmethod
     def _fmt_pp(cls, v) -> str:
         """P. Parcial y Total en 4. Presupuesto: sin decimales, salvo los
@@ -2383,6 +2412,7 @@ class VentanaObra(tk.Toplevel):
                 continue
             p_unit  = self._precios.get(cod_ins)
             p_total = p_unit * cant if p_unit is not None else None
+            unidad, cant, p_unit, _ = self._a_compra(cod_ins, unidad, cant, p_unit)
             pt_num  = p_total if p_total is not None else 0.0
             if p_total is not None:
                 suma_total += p_total
@@ -2411,7 +2441,7 @@ class VentanaObra(tk.Toplevel):
     # ── Materiales ──────────────────────────────────────────────────
     def _build_rpt_materiales(self):
         cols    = ("cod", "nombre", "unidad", "cantidad", "p_unitario", "p_total", "acum")
-        anchos  = {"cod": 80, "nombre": 270, "unidad": 60, "cantidad": 90,
+        anchos  = {"cod": 80, "nombre": 260, "unidad": 130, "cantidad": 90,
                    "p_unitario": 100, "p_total": 100, "acum": 72}
         textos  = {"cod": "Codigo", "nombre": "Material",
                    "unidad": "Unidad", "cantidad": "Cantidad",
@@ -2472,13 +2502,20 @@ class VentanaObra(tk.Toplevel):
             cant    = datos["cantidad_total"]
             p_unit  = self._precios.get(cod_ins)
             p_total = p_unit * cant if p_unit is not None else None
+            # Unidad de compra (bolsa, panel, barra...) si la tiene. La cantidad es la que
+            # hay que comprar, entera y redondeada hacia arriba; el total es cantidad × precio.
+            import math
+            unidad, cant, p_unit, a_comprar = self._a_compra(cod_ins, unidad, cant, p_unit)
+            cant    = a_comprar if a_comprar is not None else math.ceil(round(cant, 6))
+            p_total = p_unit * cant if p_unit is not None else None
             pt_num  = p_total if p_total is not None else 0.0
             if p_total is not None:
                 suma_total += p_total
             p_u_str = self._fmt_pu(p_unit)  if p_unit  is not None else ""
             p_t_str = self._fmt_pt(p_total) if p_total is not None else ""
+            c_str   = self._fmt_pt(cant)
             tag     = "par" if i % 2 == 0 else "impar"
-            orig_vals = [cod_ins, nombre, unidad, self._fmt_q(cant, 2), p_u_str, p_t_str, ""]
+            orig_vals = [cod_ins, nombre, unidad, c_str, p_u_str, p_t_str, ""]
             iid = self.tbl_rpt_mat.insert("", "end", tags=(tag,), values=orig_vals)
             rows_pt.append((iid, pt_num, orig_vals))
             i += 1
