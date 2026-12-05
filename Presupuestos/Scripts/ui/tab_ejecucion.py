@@ -6,7 +6,7 @@ from pathlib import Path
 from tkinter import ttk, messagebox, filedialog, simpledialog
 
 from core import etapas as E
-from core.maestro import cargar_precios
+from core.maestro import cargar_precios, igualar_precios
 
 COLOR_HDR   = "#1a3a5c"
 COLOR_SEC   = "#2a6099"
@@ -1179,7 +1179,7 @@ class _DlgVersion(tk.Toplevel):
             return
         # Los insumos que no están en el archivo nuevo conservan el precio anterior.
         # Los precios cambiados a mano en la etapa se respetan.
-        self.precios = {**self.precios, **nuevos}
+        self.precios = igualar_precios({**self.precios, **nuevos})
         self.etapa["archivo_precios"] = Path(ruta).name
         self.var_prc.set(Path(ruta).name)
         for i in self.etapa["items"]:

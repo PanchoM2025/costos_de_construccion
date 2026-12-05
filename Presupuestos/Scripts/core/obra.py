@@ -21,6 +21,8 @@ import shutil
 from pathlib import Path
 from datetime import datetime
 
+from core.maestro import igualar_precios
+
 
 RAIZ             = Path(__file__).resolve().parent.parent.parent
 CARPETA_OBRAS    = RAIZ / "Obras"
@@ -540,7 +542,7 @@ class Obra:
         obra.archivo_precios   = datos.get("archivo_precios", "")
         obra.items_presupuesto = datos.get("items_presupuesto", [])
         obra.tareas            = datos.get("tareas", {})
-        obra.precios           = datos.get("precios", {})
+        obra.precios           = igualar_precios(datos.get("precios", {}) or {})
         obra.precios_tarea     = datos.get("precios_tarea", {})
         _completar_desde_db(obra)
         if not obra.items_presupuesto and obra.tareas:
@@ -561,7 +563,7 @@ class Obra:
         obra.archivo_precios   = datos.get("archivo_precios", "")
         obra.items_presupuesto = datos.get("items_presupuesto", [])
         obra.tareas            = datos.get("tareas", {})
-        obra.precios           = datos.get("precios", {})
+        obra.precios           = igualar_precios(datos.get("precios", {}) or {})
         obra.precios_tarea     = datos.get("precios_tarea", {})
         _completar_desde_db(obra)
         if not obra.items_presupuesto and obra.tareas:

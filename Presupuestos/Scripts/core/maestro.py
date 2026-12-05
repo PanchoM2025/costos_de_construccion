@@ -113,6 +113,27 @@ def cargar_maestro(ruta_presupuestos: str) -> dict:
     }
 
 
+# Insumos que no tienen precio propio: siempre valen lo mismo que otro insumo.
+# 1412 Cemento p/espolvoreado (alisado manual) = precio del 1411 Cemento Portland.
+PRECIO_DE = {"1412": "1411"}
+
+# Insumos que en el informe de Materiales se suman a otro (misma compra).
+SUMAR_EN_MATERIALES = {"1412": "1411"}
+
+
+def igualar_precios(precios: dict) -> dict:
+    """Pone a cada insumo de PRECIO_DE el precio de su insumo de referencia
+    (o lo saca si la referencia no tiene precio). Modifica y devuelve el dict."""
+    if precios is None:
+        return precios
+    for cod, ref in PRECIO_DE.items():
+        if precios.get(ref) is not None:
+            precios[cod] = precios[ref]
+        else:
+            precios.pop(cod, None)
+    return precios
+
+
 def cargar_precios(ruta_precios: str) -> dict:
     """
     Lee PUnitarios_*.xlsx y devuelve:
@@ -133,7 +154,7 @@ def cargar_precios(ruta_precios: str) -> dict:
             except (ValueError, TypeError):
                 pass
     wb.close()
-    return precios
+    return igualar_precios(precios)
 
 
 def listar_archivos_precios(carpeta_data: str) -> list:

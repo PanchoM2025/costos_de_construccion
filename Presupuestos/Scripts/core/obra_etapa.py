@@ -15,6 +15,7 @@ import copy
 
 from core.obra import Obra
 from core import etapas as E
+from core.maestro import igualar_precios
 
 
 def _float(v) -> float:
@@ -64,7 +65,7 @@ class ObraEtapa(Obra):
                 if c not in vistos and x.get("precio"):
                     precios[c] = x["precio"]
                     vistos.add(c)
-        self.precios = precios
+        self.precios = igualar_precios(precios)
         self.precios_ini = dict(precios)   # para saber qué se cambió en la ventana
         # Rubros del Original, en orden; las tareas de cada uno debajo
         rubros = dict(self.ejec["original"].get("rubros") or {})

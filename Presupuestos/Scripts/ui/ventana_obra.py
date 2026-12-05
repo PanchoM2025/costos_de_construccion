@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from core.obra import Obra, CARPETA_DATA, CARPETA_PRECIOS, cargar_maestro_desde_db
-from core.maestro import cargar_precios
+from core.maestro import cargar_precios, igualar_precios, SUMAR_EN_MATERIALES
 from ui.tab_ejecucion import TabEjecucion
 
 
@@ -64,7 +64,7 @@ class VentanaObra(tk.Toplevel):
             messagebox.showerror("Error", str(e), parent=self)
             self.destroy()
             return
-        self._precios = dict(getattr(obra, "precios", {}) or {})
+        self._precios = igualar_precios(dict(getattr(obra, "precios", {}) or {}))
         # Migración: precios manuales viejos guardados por posición de fila
         raw_pt = getattr(obra, "precios_tarea", {}) or {}
         items_mig = getattr(obra, "items_presupuesto", []) or []
@@ -1017,7 +1017,7 @@ class VentanaObra(tk.Toplevel):
         # Merge con precios en memoria y aplicarlos YA a la obra (insumos y
         # presupuesto), aunque después se cierre la pantalla sin guardar Excel.
         precios_merged = {**self._precios, **precios_archivo}
-        self._precios        = dict(precios_merged)
+        self._precios        = igualar_precios(dict(precios_merged))
         self._nombre_precios = Path(ruta).name
         self._ruta_precios   = Path(ruta)
         self.var_arch_prc.set(self._nombre_precios)
@@ -1062,7 +1062,7 @@ class VentanaObra(tk.Toplevel):
                                   ruta_archivo=ruta_origen)
         self.wait_window(dlg)
         if dlg.precios_guardados:
-            self._precios        = dlg.precios_guardados
+            self._precios        = igualar_precios(dlg.precios_guardados)
             self._nombre_precios = dlg.nombre_archivo
             self._ruta_precios   = dlg.ruta_archivo
             self.var_arch_prc.set(self._nombre_precios)
@@ -1246,6 +1246,7 @@ class VentanaObra(tk.Toplevel):
             self._precios[cod] = dlg.resultado / f
         else:
             self._precios.pop(cod, None)
+        igualar_precios(self._precios)
         self._cargar_ins()
         if self.tbl_ins.exists(cod):
             self.tbl_ins.selection_set(cod)
@@ -2014,7 +2015,7 @@ class VentanaObra(tk.Toplevel):
         with open(ruta, encoding="utf-8") as f:
             etapa = json.load(f)
         self.obra.recargar(etapa, E.cargar_ejecucion(self.obra.carpeta_data), self.maestro)
-        self._precios = dict(self.obra.precios)
+        self._precios = igualar_precios(dict(self.obra.precios))
         self._nombre_precios = self.obra.archivo_precios or self._nombre_precios
         self.title(f"Obra {self.obra.titulo}")
         self.lbl_titulo.config(text=self._texto_titulo())
@@ -2485,6 +2486,17 @@ class VentanaObra(tk.Toplevel):
         for item in self.tbl_rpt_mat.get_children():
             self.tbl_rpt_mat.delete(item)
         insumos_raw = self.obra.calcular_insumos(self.maestro["incidencias"])
+        # Insumos que se compran juntos (p.ej. 1412 cemento p/espolvoreado → 1411
+        # cemento): en el informe de Materiales van sumados en una sola línea.
+        insumos_raw = {k: dict(v) for k, v in (insumos_raw or {}).items()}
+        for cod, destino in SUMAR_EN_MATERIALES.items():
+            if cod in insumos_raw:
+                d = insumos_raw.pop(cod)
+                if destino in insumos_raw:
+                    insumos_raw[destino]["cantidad_total"] += d["cantidad_total"]
+                else:
+                    d["unidad"] = d.get("unidad") or self.maestro["insumos"].get(destino, {}).get("unidad", "")
+                    insumos_raw[destino] = d
         if not insumos_raw:
             self.tbl_rpt_mat.insert("", "end",
                 values=("", "Sin tareas o cantidades cargadas.", "", "", "", ""))
@@ -3274,6 +3286,7 @@ class _DlgGenerarPrecios(tk.Toplevel):
                 self._precios[cod] = dlg.resultado
             else:
                 self._precios.pop(cod, None)
+            igualar_precios(self._precios)
             self._poblar()
             if self.tbl.exists(cod):
                 self.tbl.selection_set(cod)
