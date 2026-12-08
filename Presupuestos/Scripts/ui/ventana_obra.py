@@ -1093,7 +1093,7 @@ class VentanaObra(tk.Toplevel):
             ant = self._precios.get(cod)
             cambio = "" if ant == v else (f"   (antes $ {self._fmt_pu(ant)})" if ant else "   (nuevo)")
             lineas.append(f"{tar:7}{cod:8}$ {self._fmt_pu(v)}{cambio}")
-        msg = (f"S = MdeO propia; E = MdeO de la W (sin W: {FACTOR_E:.0%}); M = {FACTOR_M:.0%} y X de pisos = {FACTOR_X:.0%} de las "
+        msg = (f"S = MdeO propia (sin precio fijo). E, solo si no tiene precio = W (Ayudante − 2 h por m³ de H°). M = {FACTOR_M:.0%} y X de pisos = {FACTOR_X:.0%} de las "
                f"horas de Oficial y Ayudante de la tarea base (equipos al 100 %).\n"
                f"Se guardará en {Path(ruta).name}:\n\n"
                + "\n".join(lineas)
