@@ -230,18 +230,18 @@ class VentanaObra(tk.Toplevel):
                          font=FUENTE_S, fg="#333",
                          anchor="w").pack(side="left", padx=6)
         _bloque("Rubro 3 — Estructuras Resistentes:", [
-            ("",  "MdeO propia"),
-            ("S", "MdeO c/elabor. manual (Madera, clavos y alambre)"),
-            ("E", "MdeO sin elabor. manual (Madera, clavos y alambre)"),
+            ("",  "MdeO propia con mezcla en obra"),
+            ("S", "Subcontrato MdeO con mezcla en obra"),
+            ("E", "Subcontrato MdeO con H° elaborado"),
             ("X", "MdeO sin elaboración manual"),
-            ("W", "MdeO propia con H° elaborado (Ayudante − 2 h por m³ de H°)"),
-            ("T", "MdeO y Materiales"),
+            ("W", "MdeO propia con H° elaborado"),
+            ("T", "Subcontrato TOTAL (valor manual)"),
         ])
         _bloque("Todos los demás Rubros:", [
-            ("",  "Mano de Obra propia"),
-            ("S", "Subcontrato — Mano de Obra"),
+            ("",  "MdeO propia con mezcla en obra"),
+            ("S", "Subcontrato MdeO con mezcla en obra"),
             ("M", "Subc. MdeO con premezclado (albañilería)"),
-            ("T", "Subcontrato TOTAL"),
+            ("T", "Subcontrato TOTAL (valor manual)"),
         ])
     def _rubro_activo(self, rubro):
         return any(
@@ -350,12 +350,12 @@ class VentanaObra(tk.Toplevel):
         self.tbl_der.bind("<ButtonRelease-1>", self._clic_der_subc)
         self.tbl_der.bind("<Button-3>", self._menu_der_der)
         self._SUBC_DESC_R3 = {
-            "":  "   MdeO propia",
-            "S": "S  MdeO (c/elabor. manual, Madera, clavos y alambre)",
-            "E": "E  MdeO (sin elabor. manual, Madera, clavos y alambre)",
+            "":  "   MdeO propia con mezcla en obra",
+            "S": "S  Subcontrato MdeO con mezcla en obra",
+            "E": "E  Subcontrato MdeO con H° elaborado",
             "X": "X  MdeO (sin elabor. manual)",
             "W": "W  MdeO propia con H° elaborado",
-            "T": "T  MdeO y Materiales",
+            "T": "T  Subcontrato TOTAL (valor manual)",
         }
         self._subc_opts = {}  # desc → letra, rebuilt per combo open
         self._subc_var = tk.StringVar()
@@ -410,11 +410,11 @@ class VentanaObra(tk.Toplevel):
             letras_a_chequear = ("S", "E", "X", "W", "T")
         else:
             desc_map = {
-                "":  "   Mano de Obra propia",
-                "S": f"S  M. de Obra para {nombre}",
+                "":  "   MdeO propia con mezcla en obra",
+                "S": "S  Subcontrato MdeO con mezcla en obra",
                 "M": "M  M. de Obra con premezclado",
                 "W": "W  MdeO propia con H° elaborado",   # pisos de H°A° (Pavimentos)
-                "T": "T  Subcontrato TOTAL",
+                "T": "T  Subcontrato TOTAL (valor manual)",
             }
             letras_a_chequear = ("S", "M", "W", "T")
         letras_opciones = [""]
@@ -1093,7 +1093,7 @@ class VentanaObra(tk.Toplevel):
             ant = self._precios.get(cod)
             cambio = "" if ant == v else (f"   (antes $ {self._fmt_pu(ant)})" if ant else "   (nuevo)")
             lineas.append(f"{tar:7}{cod:8}$ {self._fmt_pu(v)}{cambio}")
-        msg = (f"E = {FACTOR_E:.0%}, M = {FACTOR_M:.0%} y X de pisos = {FACTOR_X:.0%} de las "
+        msg = (f"S = MdeO propia; E = MdeO de la W (sin W: {FACTOR_E:.0%}); M = {FACTOR_M:.0%} y X de pisos = {FACTOR_X:.0%} de las "
                f"horas de Oficial y Ayudante de la tarea base (equipos al 100 %).\n"
                f"Se guardará en {Path(ruta).name}:\n\n"
                + "\n".join(lineas)
@@ -2679,14 +2679,15 @@ class VentanaObra(tk.Toplevel):
             text=f"M. de Obra propia: {len(propia)}   ·   Subcontratos: {len(subc)}")
 
     # ── 5. MdeO: presupuesto de mano de obra por ítem ───────────────
+    # S sin precio cargado = MdeO propia; E sin precio = W (criterio del usuario).
     _MDO_MODOS = [
-        ("",  "Propia", "MdeO propia (análisis base de cada tarea)"),
-        ("S", "S", "S — MdeO c/elabor. manual / Subcontrato MdeO"),
-        ("E", "E", "E — MdeO sin elabor. manual (Madera, clavos y alambre)"),
-        ("X", "X", "X — MdeO sin elaboración manual"),
+        ("",  "Propia", "MdeO propia con mezcla en obra"),
+        ("S", "S", "S — Subcontrato MdeO con mezcla en obra (sin precio: = MdeO propia)"),
         ("W", "W", "W — MdeO propia con H° elaborado"),
+        ("E", "E", "E — Subcontrato MdeO con H° elaborado (sin precio: = W)"),
         ("M", "M", "M — Subc. MdeO con premezclado (albañilería)"),
     ]
+    _MDO_SIN_PRECIO = {"S": "", "E": "W"}
 
     def _build_ppto_mdo(self):
         cols   = ("rubro", "item", "descripcion", "unidad", "cantidad",
@@ -2750,7 +2751,7 @@ class VentanaObra(tk.Toplevel):
 
         total = 0.0
         sub_rub, iid_rub, rub_vals = 0.0, None, None
-        n_items = n_fallback = 0
+        n_items = n_fallback = n_sin_precio = 0
         i = 0
 
         def _cerrar_rubro():
@@ -2792,6 +2793,16 @@ class VentanaObra(tk.Toplevel):
                     tags.append("fallback")
                     cod_usado = cod_tar + " *"
             pu = _mdo_unit(lista)
+            # Subcontrato sin precio en la lista: vale como su referencia
+            if modo in self._MDO_SIN_PRECIO and cod_usado == cod_tar + modo and any(
+                    self._tipo_insumo(cat.get(x["cod_ins"], {}).get("nombre", "")) == "subcontrato"
+                    and not self._precios.get(x["cod_ins"]) for x in lista):
+                ref = self._MDO_SIN_PRECIO[modo]
+                l_ref = self.obra.incidencias_item(dict(it, subcontrato=ref), incidencias)                     or self.obra.incidencias_item(dict(it, subcontrato=""), incidencias)
+                pu = _mdo_unit(l_ref)
+                cod_usado = f"{cod_tar}{modo} = {ref or 'propia'}"
+                n_sin_precio += 1
+                tags.append("fallback")
             pt = pu * cant
             total   += pt
             sub_rub += pt
@@ -2804,6 +2815,8 @@ class VentanaObra(tk.Toplevel):
         if n_fallback:
             txt += (f"   ·   {n_fallback} sin variante {modo}: van con MdeO propia "
                     "(marcados con *)")
+        if n_sin_precio:
+            txt += f"   ·   {n_sin_precio} {modo} sin precio en la lista (= {self._MDO_SIN_PRECIO[modo] or 'propia'})"
         self.lbl_ppto_mdo.config(text=txt)
 
     # ── Detalle de Tareas ───────────────────────────────────────────

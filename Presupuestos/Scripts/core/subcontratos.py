@@ -12,7 +12,8 @@ Criterio:
   - Variantes con descuento: el porcentaje se aplica al costo de las horas de
     oficial y ayudante de la tarea base; los equipos que trae el subcontratista
     (los demás insumos que la S reemplaza) se suman al 100 %.
-      E: subcontrato sin elaboración de mezcla en obra (FACTOR_E).
+      E: subcontrato con H° elaborado = MdeO de la W de la tarea (si no hay W,
+         FACTOR_E de la base).
       M (albañilería): subcontrato con mezcla premezclada (FACTOR_M).
       X de los pisos de H°A° (tareas con X y sin E): subcontrato con hormigón
         elaborado (FACTOR_X). Las X de estructura (que conviven con la E) se
@@ -30,23 +31,10 @@ FACTOR_X = 0.80
 FACTOR_S = {"5170": 0.80}    # Juntas con Siding
 # Tareas cuyos subcontratos tienen precio fijado a mano: el recálculo no los toca.
 PRECIO_FIJO = {"0115"}       # 200115 Emparejamiento superficial = $1.000
-# Plateas, pisos y carpeta de H°A° (2026-11-26, planilla Obra001/Horas_MdeO_Pisos_HA.xlsx):
-# {variante: (tarea de referencia, factor)} → precio = factor × costo de las horas de
-# oficial y ayudante de la tarea de referencia. Tiene prioridad sobre el cálculo general.
-#   S de plateas = 1,5 × base; E = 1,5 × W; S de pisos = 1,5 × W (siempre
-#   con H° elaborado); E de pisos alisados = precio de mercado = 1,20 × 5166W (0,15 al
-#   95 %, 0,12 al 90 %); la carpeta E = piso 5164E (mismas tareas fijas).
-REGLAS_PRECIO = {
-    "1161S": ("1161", 1.5),  "1161E": ("1161W", 1.5),
-    "1162S": ("1162", 1.5),  "1162E": ("1162W", 1.5),
-    "1163S": ("1163", 1.5),  "1163E": ("1163W", 1.5),
-    "5162S": ("5162W", 1.5), "5163S": ("5163W", 1.5),
-    "5164S": ("5164W", 1.5), "5165S": ("5165W", 1.5), "5166S": ("5166W", 1.5),
-    "5166E": ("5166W", 1.20),
-    "5165E": ("5166W", 1.20 * 0.95),
-    "5164E": ("5166W", 1.20 * 0.90),
-    "1250E": ("5166W", 1.20 * 0.90),
-}
+# Reglas de precio por tarea de referencia. Las de la planilla Horas_MdeO_Pisos_HA
+# (S = 1,5 × W, E = precio de mercado) se sacaron el 2026-12-08: la S vale lo mismo
+# que la MdeO propia y la E lo mismo que la W. {variante: (tarea de referencia, factor)}
+REGLAS_PRECIO = {}
 _PREFIJOS_SUBCONTRATO = ("subcontrato", "m. de obra", "mat. y mdeo")
 
 
@@ -123,9 +111,20 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
             if not sub_v:
                 avisos.append(f"{b}{letra}: no se encontró un único insumo de subcontrato.")
                 continue
-            v = round(mo * factor + equipos, 2)
-            valores[sub_v] = v
-            calc = f"{factor:.0%} × MdeO {mo:,.2f}"
+            mo_w = None
+            if letra == "E" and b + "W" in inc:
+                # E = subcontrato con H° elaborado: vale lo mismo que la W
+                horas_w = [x for x in inc[b + "W"] if es_mo(x["cod_ins"])]
+                if horas_w and all(precios.get(x["cod_ins"]) for x in horas_w):
+                    mo_w = round(sum(precios[x["cod_ins"]] * x["cantidad"] for x in horas_w), 2)
+            if mo_w is not None:
+                v = round(mo_w + equipos, 2)
+                valores[sub_v] = v
+                calc = f"MdeO {b}W {mo_w:,.2f}"
+            else:
+                v = round(mo * factor + equipos, 2)
+                valores[sub_v] = v
+                calc = f"{factor:.0%} × MdeO {mo:,.2f}"
             if equipos:
                 calc += f" + equipos {equipos:,.2f}"
             detalle.append((b + letra, sub_v, calc, v))

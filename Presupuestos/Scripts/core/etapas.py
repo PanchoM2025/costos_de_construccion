@@ -571,10 +571,10 @@ def ruta_etapa(carpeta_data: Path, numero: int) -> Path:
 #  saldos, y listar_etapas() no las incluye.
 # ─────────────────────────────────────────────────────────────────────────────
 
-VARIANTE_TXT = {"": "Personal propio", "S": "Subcontrato de MdeO",
-                "E": "Hormigón elaborado", "T": "Subcontrato total",
+VARIANTE_TXT = {"": "MdeO propia con mezcla en obra", "S": "Subcontrato MdeO con mezcla en obra",
+                "E": "Subcontrato MdeO con H° elaborado", "T": "Subcontrato total",
                 "M": "Premezclado + subcontrato MdeO",
-                "W": "H° elaborado + MdeO propia"}
+                "W": "MdeO propia con H° elaborado"}
 
 
 def nombre_etapa(etapa: dict) -> str:
