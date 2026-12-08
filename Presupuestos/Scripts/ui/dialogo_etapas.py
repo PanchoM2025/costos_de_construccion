@@ -135,7 +135,7 @@ class DlgEtapas(tk.Toplevel):
         ejec = self._ejec()
         if not ejec:
             self.lbl.config(text="La obra todavía no tiene Original. Definilo en «Obra "
-                                 "Original» → pestaña 5. Ejecución → «Definir Original…».",
+                                 "Original» → pestaña 6. Ejecución → «Definir Original…».",
                             fg=COLOR_ROJO)
             return
         etapas = E.listar_etapas(self.data)

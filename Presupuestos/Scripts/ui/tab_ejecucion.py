@@ -1,4 +1,4 @@
-"""tab_ejecucion.py — Pestaña '5. Ejecución': estados de tareas, Etapas XX
+"""tab_ejecucion.py — Pestaña '6. Ejecución': estados de tareas, Etapas XX
 y cierre comparativo contra el Original. La lógica está en core/etapas.py."""
 import json
 import tkinter as tk

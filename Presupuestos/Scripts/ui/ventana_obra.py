@@ -118,10 +118,11 @@ class VentanaObra(tk.Toplevel):
         self.tab_rpt_mdo = tk.Frame(self._nb_cont, bg=COLOR_BG)
         self.tab_rpt_det = tk.Frame(self._nb_cont, bg=COLOR_BG)
         self.tab_ejec    = tk.Frame(self._nb_cont, bg=COLOR_BG)
+        self.tab_ppto_mdo = tk.Frame(self._nb_cont, bg=COLOR_BG)
         self._tab_frames = [
             self.tab_rubros, self.tab_tareas, self.tab_ins, self.tab_ppto,
             self.tab_rpt_ins, self.tab_rpt_mat, self.tab_rpt_mdo, self.tab_rpt_det,
-            self.tab_ejec,
+            self.tab_ejec, self.tab_ppto_mdo,
         ]
         # Mostrar tab inicial (Rubros)
         self.tab_rubros.place(relx=0, rely=0, relwidth=1, relheight=1)
@@ -133,6 +134,7 @@ class VentanaObra(tk.Toplevel):
         self._build_rpt_materiales()
         self._build_rpt_mdo()
         self._build_rpt_detalle()
+        self._build_ppto_mdo()
         self._ejecucion = None if self.es_etapa else TabEjecucion(self.tab_ejec, self)
         bar = tk.Frame(self, bg="#e0e0e0", pady=6)
         bar.pack(fill="x")
@@ -1654,6 +1656,8 @@ class VentanaObra(tk.Toplevel):
             self._cargar_rpt_detalle()
         elif idx == 8 and self._ejecucion:
             self._ejecucion.refrescar()
+        elif idx == 9:
+            self._cargar_ppto_mdo()
     def _actualizar_st(self):
         items = getattr(self.obra, "items_presupuesto", [])
         n_items = sum(1 for it in items if not it.get("es_rubro"))
@@ -2082,17 +2086,18 @@ class VentanaObra(tk.Toplevel):
         tabbar = tk.Frame(self, bg="#c0c0c0", height=30)
         tabbar.pack(fill="x", padx=8, pady=(8, 0))
         tabbar.pack_propagate(False)
-        tabbar.grid_columnconfigure(5, weight=1)   # col INFORMES se expande
-
         self._tab_btns  = {}
         self._tab_activo = 0
 
+        # (índice del frame en _tab_frames, texto). Las columnas de la barra
+        # siguen el orden de estas listas.
         TRABAJO = [
             (0, "  1. Rubros  "),
             (1, "  2. Tareas  "),
             (2, "  3. Insumos y precios  "),
             (3, "  4. Presupuesto  "),
-        ] + ([] if self.es_etapa else [(8, "  5. Ejecución  ")])
+            (9, "  5. MdeO  "),
+        ] + ([] if self.es_etapa else [(8, "  6. Ejecución  ")])
         INFORMES_TABS = [
             (4, "  Insumos  "),
             (5, "  Materiales  "),
@@ -2100,25 +2105,30 @@ class VentanaObra(tk.Toplevel):
             (7, "  Detalle Tareas  "),
         ]
 
-        for col, text in TRABAJO:
+        col = 0
+        for idx, text in TRABAJO:
             btn = tk.Button(tabbar, text=text, font=FUENTE_S,
                             relief="flat", borderwidth=0, cursor="hand2",
-                            command=lambda i=col: self._select_nb(i))
-            btn.grid(row=0, column=col if col < 4 else 4, sticky="nsew", ipadx=4, ipady=3)
-            self._tab_btns[col] = btn
+                            command=lambda i=idx: self._select_nb(i))
+            btn.grid(row=0, column=col, sticky="nsew", ipadx=4, ipady=3)
+            self._tab_btns[idx] = btn
+            col += 1
 
         # Lengueta INFORMES — amarilla, columna con weight=1
-        lbl_inf = tk.Label(tabbar, text="  INFORMES  ",
+        lbl_inf = tk.Label(tabbar, text=" INFORMES ",
                            bg="#f5c400", fg="#333333",
-                           font=("Segoe UI", 9, "bold"), anchor="center")
-        lbl_inf.grid(row=0, column=5, sticky="nsew")
+                           font=("Segoe UI", 7, "bold"), anchor="center")
+        lbl_inf.grid(row=0, column=col, sticky="nsew")
+        tabbar.grid_columnconfigure(col, weight=1)   # col INFORMES se expande
+        col += 1
 
-        for col, text in INFORMES_TABS:
+        for idx, text in INFORMES_TABS:
             btn = tk.Button(tabbar, text=text, font=FUENTE_S,
                             relief="flat", borderwidth=0, cursor="hand2",
-                            command=lambda i=col: self._select_nb(i))
-            btn.grid(row=0, column=col + 2, sticky="nsew", ipadx=4, ipady=3)
-            self._tab_btns[col] = btn
+                            command=lambda i=idx: self._select_nb(i))
+            btn.grid(row=0, column=col, sticky="nsew", ipadx=4, ipady=3)
+            self._tab_btns[idx] = btn
+            col += 1
 
         self._actualizar_estilos_tabbar()
 
@@ -2137,7 +2147,7 @@ class VentanaObra(tk.Toplevel):
     def _actualizar_estilos_tabbar(self):
         idx = getattr(self, "_tab_activo", 0)
         for i, btn in self._tab_btns.items():
-            if i < 4 or i == 8:   # trabajo
+            if i < 4 or i in (8, 9):   # trabajo
                 bg = COLOR_HDR  if i == idx else "#dce8f0"
                 fg = "white"    if i == idx else COLOR_HDR
             else:       # informe
@@ -2255,6 +2265,12 @@ class VentanaObra(tk.Toplevel):
                           font=("Segoe UI", 10, "bold"))
         return tbl, lbl
 
+    @staticmethod
+    def _vals_txt(tbl, iid) -> list:
+        """Valores de una fila tal como se ven, como texto. tbl.item()["values"]
+        pasa "0115" o "01" a número y se pierden los ceros de adelante."""
+        return [str(v) for v in tbl.tk.splitlist(tbl.tk.call(tbl, "item", iid, "-values"))]
+
     def _exportar_rpt(self, tbl, titulo, textos, cols):
         """Exporta el contenido de una pestaña de informe a un archivo Excel."""
         import openpyxl
@@ -2266,16 +2282,18 @@ class VentanaObra(tk.Toplevel):
         if tbl is None:
             return
 
+        _textos = lambda iid: self._vals_txt(tbl, iid)
+
         # Recolectar filas: adjuntas + hijos detachados (Detalle Tareas)
         all_rows = []
         for iid in tbl.get_children(""):
-            vals = list(tbl.item(iid)["values"])
+            vals = _textos(iid)
             tags = list(tbl.item(iid).get("tags") or [])
             all_rows.append((vals, tags))
             if hasattr(self, "_det_children") and iid in self._det_children:
                 for child in self._det_children[iid]:
                     try:
-                        cvals = list(tbl.item(child)["values"])
+                        cvals = _textos(child)
                         ctags = list(tbl.item(child).get("tags") or [])
                         all_rows.append((cvals, ctags))
                     except Exception:
@@ -2327,6 +2345,7 @@ class VentanaObra(tk.Toplevel):
             for cell in ws[ri]:
                 cell.fill = PatternFill("solid", fgColor=bg)
                 cell.font = Font(bold=bold, color=fg)
+                cell.number_format = "@"          # texto: conserva los ceros
 
         # Anchos de columna automáticos
         for col_cells in ws.columns:
@@ -2387,7 +2406,7 @@ class VentanaObra(tk.Toplevel):
                 pt = self._ins_ptmap.get(k, 0.0)
                 if self._ins_stot:
                     acum += pt / self._ins_stot * 100
-                vals = list(tbl.item(k)["values"])
+                vals = self._vals_txt(tbl, k)
                 vals[-1] = f"{acum:.1f}%" if self._ins_stot else ""
                 tbl.item(k, values=vals)
         self.tbl_rpt_ins.heading("p_total", text="P.Total ↕", command=_sort_ins)
@@ -2477,7 +2496,7 @@ class VentanaObra(tk.Toplevel):
                 pt = self._mat_ptmap.get(k, 0.0)
                 if self._mat_stot:
                     acum += pt / self._mat_stot * 100
-                vals = list(tbl.item(k)["values"])
+                vals = self._vals_txt(tbl, k)
                 vals[-1] = f"{acum:.1f}%" if self._mat_stot else ""
                 tbl.item(k, values=vals)
         self.tbl_rpt_mat.heading("p_total", text="P.Total ↕", command=_sort_mat)
@@ -2659,6 +2678,134 @@ class VentanaObra(tk.Toplevel):
         self.lbl_rpt_mdo.config(
             text=f"M. de Obra propia: {len(propia)}   ·   Subcontratos: {len(subc)}")
 
+    # ── 5. MdeO: presupuesto de mano de obra por ítem ───────────────
+    _MDO_MODOS = [
+        ("",  "Propia", "MdeO propia (análisis base de cada tarea)"),
+        ("S", "S", "S — MdeO c/elabor. manual / Subcontrato MdeO"),
+        ("E", "E", "E — MdeO sin elabor. manual (Madera, clavos y alambre)"),
+        ("X", "X", "X — MdeO sin elaboración manual"),
+        ("W", "W", "W — MdeO propia con H° elaborado"),
+        ("M", "M", "M — Subc. MdeO con premezclado (albañilería)"),
+    ]
+
+    def _build_ppto_mdo(self):
+        cols   = ("rubro", "item", "descripcion", "unidad", "cantidad",
+                  "analisis", "p_unitario", "p_total")
+        anchos = {"rubro": 42, "item": 42, "descripcion": 300, "unidad": 60,
+                  "cantidad": 90, "analisis": 80, "p_unitario": 110, "p_total": 120}
+        textos = {"rubro": "Rubro", "item": "Item", "descripcion": "Descripcion",
+                  "unidad": "Unidad", "cantidad": "Cantidad", "analisis": "Análisis",
+                  "p_unitario": "P.Unit. MdeO", "p_total": "P.Total MdeO"}
+        anclas = {"rubro": "center", "item": "center", "descripcion": "w",
+                  "unidad": "center", "cantidad": "e", "analisis": "center",
+                  "p_unitario": "e", "p_total": "e"}
+        f = self.tab_ppto_mdo
+        self.tbl_ppto_mdo, self.lbl_ppto_mdo = self._make_rpt_tabla(
+            f, "Presupuesto de Mano de Obra", cols, anchos, textos, anclas,
+            self._cargar_ppto_mdo)
+        self.tbl_ppto_mdo.tag_configure("fallback", foreground="#b05000")
+        # Selector de modalidad, entre el encabezado y la tabla
+        self._mdo_modo = tk.StringVar(value="")
+        sel = tk.Frame(f, bg=COLOR_BG)
+        scr = next((w for w in f.pack_slaves() if isinstance(w, ttk.Scrollbar)), None)
+        sel.pack(fill="x", padx=8, pady=(6, 0), **({"before": scr} if scr else {}))
+        tk.Label(sel, text="Mano de obra:", bg=COLOR_BG, font=FUENTE_B,
+                 fg=COLOR_HDR).pack(side="left", padx=(0, 6))
+        for letra, texto, _ in self._MDO_MODOS:
+            tk.Radiobutton(sel, text=f" {texto} ", value=letra, variable=self._mdo_modo,
+                           indicatoron=0, font=FUENTE_S, cursor="hand2",
+                           bg="#dce8f0", fg=COLOR_HDR, selectcolor=COLOR_HDR,
+                           activebackground="#c4d8e8", relief="flat", bd=1,
+                           padx=8, pady=2, command=self._cargar_ppto_mdo
+                           ).pack(side="left", padx=1)
+        self.lbl_mdo_modo = tk.Label(sel, text="", bg=COLOR_BG, font=FUENTE_S,
+                                     fg="#444", anchor="w")
+        self.lbl_mdo_modo.pack(side="left", padx=10)
+
+    def _cargar_ppto_mdo(self):
+        tbl = self.tbl_ppto_mdo
+        for iid in tbl.get_children():
+            tbl.delete(iid)
+        modo = self._mdo_modo.get()
+        self.lbl_mdo_modo.config(
+            text=next(d for l, _, d in self._MDO_MODOS if l == modo))
+        # Botones: el elegido en blanco sobre azul
+        for w in self.lbl_mdo_modo.master.winfo_children():
+            if isinstance(w, tk.Radiobutton):
+                w.config(fg="white" if w.cget("value") == modo else COLOR_HDR)
+        items_ppto  = getattr(self.obra, "items_presupuesto", []) or []
+        incidencias = self.maestro["incidencias"]
+        cat         = self.maestro["insumos"]
+        if not items_ppto:
+            tbl.insert("", "end", values=("", "", "Sin items de presupuesto.",
+                                          "", "", "", "", ""))
+            self.lbl_ppto_mdo.config(text="")
+            return
+
+        def _mdo_unit(lista):
+            return sum((self._precios.get(inc["cod_ins"]) or 0.0) * (inc.get("cantidad") or 0.0)
+                       for inc in lista
+                       if self._tipo_insumo(cat.get(inc["cod_ins"], {}).get("nombre", ""))
+                       in ("mdo", "subcontrato"))
+
+        total = 0.0
+        sub_rub, iid_rub, rub_vals = 0.0, None, None
+        n_items = n_fallback = 0
+        i = 0
+
+        def _cerrar_rubro():
+            if iid_rub is not None:
+                v = list(rub_vals)
+                v[-1] = self._fmt_pt(sub_rub)
+                tbl.item(iid_rub, values=v)
+
+        for it in items_ppto:
+            if it.get("es_rubro"):
+                _cerrar_rubro()
+                rub_vals = (it.get("rubro", ""), "", it.get("descripcion", ""),
+                            "", "", "", "", "")
+                iid_rub = tbl.insert("", "end", tags=("rub_hdr",), values=rub_vals)
+                sub_rub = 0.0
+                continue
+            cod_tar = it.get("cod_tar", "")
+            cant    = it.get("cantidad") or 0.0
+            desc    = it.get("descripcion", "")
+            vals_base = [it.get("rubro", ""), it.get("item", ""), desc,
+                         it.get("unidad", ""), self._fmt_q(cant, 2) if cant else ""]
+            if not cod_tar:
+                tbl.insert("", "end", tags=("sin_vnc",),
+                           values=vals_base[:2] + [f"  [sin vincular]  {desc}"]
+                           + vals_base[3:] + ["", "", ""])
+                continue
+            n_items += 1
+            tags = ["par" if i % 2 == 0 else "impar"]
+            i += 1
+            lista, cod_usado = None, cod_tar
+            if modo:
+                lista = self.obra.incidencias_item(dict(it, subcontrato=modo), incidencias)
+                if lista:
+                    cod_usado = cod_tar + modo
+            if not lista:
+                lista = self.obra.incidencias_item(dict(it, subcontrato=""), incidencias)
+                if modo:                      # la tarea no tiene esa variante
+                    n_fallback += 1
+                    tags.append("fallback")
+                    cod_usado = cod_tar + " *"
+            pu = _mdo_unit(lista)
+            pt = pu * cant
+            total   += pt
+            sub_rub += pt
+            tbl.insert("", "end", tags=tuple(tags), values=vals_base + [
+                cod_usado, self._fmt_pu(pu) if pu else "", self._fmt_pt(pt) if pt else ""])
+        _cerrar_rubro()
+        tbl.insert("", "end", tags=("total_row",), values=(
+            "", "", "TOTAL MANO DE OBRA", "", "", "", "", self._fmt_pt(total)))
+        txt = f"{n_items} ítems"
+        if n_fallback:
+            txt += (f"   ·   {n_fallback} sin variante {modo}: van con MdeO propia "
+                    "(marcados con *)")
+        self.lbl_ppto_mdo.config(text=txt)
+
     # ── Detalle de Tareas ───────────────────────────────────────────
     def _build_rpt_detalle(self):
         cols   = ("rubro", "item", "descripcion", "unidad", "cantidad",
@@ -2684,7 +2831,7 @@ class VentanaObra(tk.Toplevel):
             children = self._det_children.get(iid, [])
             if not children:
                 return
-            vals = list(self.tbl_rpt_det.item(iid, "values"))
+            vals = self._vals_txt(self.tbl_rpt_det, iid)
             if iid in self._det_open:
                 for c in children:
                     self.tbl_rpt_det.detach(c)
