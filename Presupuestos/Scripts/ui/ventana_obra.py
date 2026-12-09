@@ -152,6 +152,13 @@ class VentanaObra(tk.Toplevel):
                       font=FUENTE_S, relief="flat", padx=10, pady=5,
                       cursor="hand2", command=self._actualizar_incid_etapa
                       ).pack(side="right", padx=4)
+            # Nombre de la etapa: se guarda con «Guardar etapa»
+            tk.Label(bar, text="Nombre:", bg="#e0e0e0", font=FUENTE_B
+                     ).pack(side="left", padx=(12, 2))
+            self._nom_etapa_ini = self.obra.etapa.get("nombre", "") or ""
+            self.var_nom_etapa = tk.StringVar(value=self._nom_etapa_ini)
+            ttk.Entry(bar, textvariable=self.var_nom_etapa, width=40, font=FUENTE
+                      ).pack(side="left")
         self.lbl_st = tk.Label(bar, text="", bg="#e0e0e0",
                                fg="#444", font=FUENTE_S, anchor="w")
         self.lbl_st.pack(side="left", padx=12)
@@ -2006,6 +2013,12 @@ class VentanaObra(tk.Toplevel):
             return
         self.obra.ejec = ejec
         etapa, omitidas = self._datos_etapa()
+        nom = self.var_nom_etapa.get().strip()
+        if nom == self._nom_etapa_ini.strip():
+            # No se cambió en esta ventana: respetar el nombre que tenga en disco
+            # (pudo cambiarse desde Ejecución con esta ventana abierta).
+            nom = self._nombre_etapa_en_disco(etapa) or nom
+        etapa["nombre"] = nom
         if omitidas:
             if not messagebox.askyesno("Filas sin tarea",
                     "Estas filas no tienen tarea vinculada ni precio y no se guardan:\n\n"
@@ -2055,6 +2068,20 @@ class VentanaObra(tk.Toplevel):
         total = sum(i["cantidad"] * i["pu"] for i in etapa["items"])
         self.lbl_st.config(text=f"  {msg}  Total: $ {self._fmt_pt(total)}")
 
+    def _nombre_etapa_en_disco(self, etapa) -> str:
+        """Nombre guardado de la etapa (o variante) `etapa`; '' si no existe."""
+        import json
+        from core import etapas as E
+        if etapa.get("variante"):
+            ruta = E.ruta_variante(self.obra.carpeta_data, etapa["numero"], etapa["variante"])
+        else:
+            ruta = E.ruta_etapa(self.obra.carpeta_data, etapa["numero"])
+        try:
+            with open(ruta, encoding="utf-8") as f:
+                return (json.load(f).get("nombre") or "").strip()
+        except (OSError, ValueError):
+            return ""
+
     def _recargar_etapa(self, etapa=None):
         """Vuelve a leer la etapa del disco (la de `etapa` o la abierta) y refresca."""
         import json
@@ -2069,6 +2096,8 @@ class VentanaObra(tk.Toplevel):
         with open(ruta, encoding="utf-8") as f:
             etapa = json.load(f)
         self.obra.recargar(etapa, E.cargar_ejecucion(self.obra.carpeta_data), self.maestro)
+        self._nom_etapa_ini = self.obra.etapa.get("nombre", "") or ""
+        self.var_nom_etapa.set(self._nom_etapa_ini)
         self._precios = igualar_precios(dict(self.obra.precios))
         self._nombre_precios = self.obra.archivo_precios or self._nombre_precios
         self.title(f"Obra {self.obra.titulo}")
