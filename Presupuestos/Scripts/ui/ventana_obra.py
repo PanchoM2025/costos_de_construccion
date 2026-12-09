@@ -1075,7 +1075,7 @@ class VentanaObra(tk.Toplevel):
         """Recalcula los subcontratos S (MdeO de la tarea base) y E (80% de la S)
         con los precios básicos actuales y los guarda en el archivo vinculado."""
         from core.subcontratos import (calcular_subcontratos, volcar_en_archivo,
-                                       FACTOR_E, FACTOR_M, FACTOR_X)
+                                       FACTOR_E, HS_MEZCLA_M, FACTOR_X)
         ruta = self._ruta_precios
         if not ruta or not Path(ruta).exists():
             messagebox.showwarning("Sin archivo de precios",
@@ -1093,7 +1093,7 @@ class VentanaObra(tk.Toplevel):
             ant = self._precios.get(cod)
             cambio = "" if ant == v else (f"   (antes $ {self._fmt_pu(ant)})" if ant else "   (nuevo)")
             lineas.append(f"{tar:7}{cod:8}$ {self._fmt_pu(v)}{cambio}")
-        msg = (f"S = MdeO propia (sin precio fijo). E, solo si no tiene precio = W (Ayudante − 2 h por m³ de H°). M = {FACTOR_M:.0%} y X de pisos = {FACTOR_X:.0%} de las "
+        msg = (f"S = MdeO propia (sin precio fijo). E, solo si no tiene precio = W (Ayudante − 2 h por m³ de H°). M = MdeO propia con Ayudante − {HS_MEZCLA_M:g} h por m³ de mezcla. X de pisos = {FACTOR_X:.0%} de las "
                f"horas de Oficial y Ayudante de la tarea base (equipos al 100 %).\n"
                f"Se guardará en {Path(ruta).name}:\n\n"
                + "\n".join(lineas)

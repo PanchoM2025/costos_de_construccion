@@ -14,7 +14,10 @@ Criterio:
     (los demás insumos que la S reemplaza) se suman al 100 %.
       E: subcontrato con H° elaborado, solo si no tiene precio en la lista:
          = MdeO de la W (Ayudante de la propia − 2 h por m³ de H° elaborado).
-      M (albañilería): subcontrato con mezcla premezclada (FACTOR_M).
+      M (albañilería): subcontrato con mezcla premezclada o Plasticor. Como la W:
+         Oficial de la base + Ayudante de la base − HS_MEZCLA_M h por m³ de mezcla
+         (m³ de mezcla = arena de la tarea base), porque no se prepara la mezcla
+         de tres componentes en obra. Equipos al 100 %.
       X de los pisos de H°A° (tareas con X y sin E): subcontrato con hormigón
         elaborado (FACTOR_X). Las X de estructura (que conviven con la E) se
         siguen cargando a mano.
@@ -25,7 +28,8 @@ script recalcular_subcontratos.py.
 from pathlib import Path
 
 FACTOR_E = 0.80
-FACTOR_M = 0.90
+HS_MEZCLA_M = 2.0     # h de ayudante que se ahorran por m³ de mezcla en la M (desde 2026-12-09; antes M = 90 %)
+ARENAS = ("1511", "2221", "2222")   # arena gruesa, mediana y fina: volumen de mezcla de la base
 FACTOR_X = 0.80
 # S que no valen el 100 % de la MdeO de la base: {cod_tarea_base: factor}
 FACTOR_S = {"5170": 0.80}    # Juntas con Siding
@@ -52,7 +56,7 @@ def _insumo_subcontrato(maestro, cod_variante, cods_base):
 
 
 def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E,
-                          factor_m=FACTOR_M):
+                          hs_mezcla_m=HS_MEZCLA_M):
     """Devuelve (valores, detalle, avisos).
     valores: {cod_insumo_subcontrato: precio}
     detalle: filas para mostrar (tarea, insumo, cálculo, valor)
@@ -106,7 +110,7 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
         detalle.append((b + "S", sub_s, calc, valores[sub_s]))
 
         equipos_s[b] = equipos
-        for letra, factor in (("M", factor_m), ("X", FACTOR_X)):
+        for letra in ("M", "X"):
             if b + letra not in tareas:
                 continue
             if letra == "X" and b + "E" in tareas:
@@ -115,9 +119,18 @@ def calcular_subcontratos(maestro, items_presupuesto, precios, factor_e=FACTOR_E
             if not sub_v:
                 avisos.append(f"{b}{letra}: no se encontró un único insumo de subcontrato.")
                 continue
-            v = round(mo * factor + equipos, 2)
+            if letra == "M":
+                # Oficial igual; Ayudante − hs_mezcla_m h por m³ de mezcla (= arena de la base)
+                m3 = sum(x["cantidad"] for x in inc[b] if x["cod_ins"] in ARENAS)
+                es_ay = lambda c: cat.get(c, {}).get("nombre", "").strip().lower().startswith("ayudante")
+                ahorro = round(sum(precios[x["cod_ins"]] * min(hs_mezcla_m * m3, x["cantidad"])
+                                   for x in reemplazados if es_ay(x["cod_ins"])), 2)
+                v = round(mo - ahorro + equipos, 2)
+                calc = f"MdeO {mo:,.2f} − Ayudante {hs_mezcla_m:g} h × {m3:g} m³ mezcla ({ahorro:,.2f})"
+            else:
+                v = round(mo * FACTOR_X + equipos, 2)
+                calc = f"{FACTOR_X:.0%} × MdeO {mo:,.2f}"
             valores[sub_v] = v
-            calc = f"{factor:.0%} × MdeO {mo:,.2f}"
             if equipos:
                 calc += f" + equipos {equipos:,.2f}"
             detalle.append((b + letra, sub_v, calc, v))
