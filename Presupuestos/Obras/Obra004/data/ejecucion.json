@@ -1,0 +1,705 @@
+{
+  "original": {
+    "archivo": "obra000.json",
+    "version": 0,
+    "archivo_precios": "PU_2026_12_03.xlsx",
+    "fecha": "2026-12-09 20:43",
+    "rubros": {
+      "01": "Trabajos preparatorios",
+      "02": "Muro cerramiento ESTE",
+      "03": "Piso H°A° Nivel -2",
+      "04": "Carpetas armadas y Alisadas"
+    },
+    "items": [
+      {
+        "clave": "01.01",
+        "rubro": "01",
+        "item": "01",
+        "descripcion": "Nivelar, compactar y emparejar",
+        "unidad": "m2",
+        "cod_tar": "0115",
+        "subcontrato": "",
+        "cantidad": 630.0,
+        "pu": 2200.0,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.04,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.16,
+            "precio": 10000.0
+          }
+        ]
+      },
+      {
+        "clave": "02.01",
+        "rubro": "02",
+        "item": "01",
+        "descripcion": "Muro de contencion en Bloques 0,20",
+        "unidad": "m2",
+        "cod_tar": "2010",
+        "subcontrato": "",
+        "cantidad": 100.0,
+        "pu": 96936.36249999999,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 1.02,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 1.32,
+            "precio": 10000.0
+          },
+          {
+            "cod_ins": "1124",
+            "nombre": "H. Torsionado Tek=4200Kgr/cm2 - Diam. 10,0mm.",
+            "unidad": "Kg",
+            "incid": 4.07,
+            "precio": 2303.7837837837837
+          },
+          {
+            "cod_ins": "1212",
+            "nombre": "Alambre negro recocido Nro. 16.",
+            "unidad": "Kg",
+            "incid": 0.04,
+            "precio": 4457.0
+          },
+          {
+            "cod_ins": "1411",
+            "nombre": "Cemento Portland normal",
+            "unidad": "Kg",
+            "incid": 49.5,
+            "precio": 396.28
+          },
+          {
+            "cod_ins": "1511",
+            "nombre": "Arena gruesa lavada",
+            "unidad": "m3",
+            "incid": 0.1155,
+            "precio": 79015.0
+          },
+          {
+            "cod_ins": "2132",
+            "nombre": "Bloque de hormigón 20/20/40",
+            "unidad": "un",
+            "incid": 14.17,
+            "precio": 2127.0
+          }
+        ]
+      },
+      {
+        "clave": "02.02",
+        "rubro": "02",
+        "item": "02",
+        "descripcion": "Revoque exterior",
+        "unidad": "m2",
+        "cod_tar": "2621",
+        "subcontrato": "",
+        "cantidad": 100.0,
+        "pu": 33783.737,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 1.2,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 1.1,
+            "precio": 10000.0
+          },
+          {
+            "cod_ins": "1411",
+            "nombre": "Cemento Portland normal",
+            "unidad": "Kg",
+            "incid": 6.0,
+            "precio": 396.28
+          },
+          {
+            "cod_ins": "2221",
+            "nombre": "Arena Mediana",
+            "unidad": "m3",
+            "incid": 0.012,
+            "precio": 141346.0
+          },
+          {
+            "cod_ins": "2251",
+            "nombre": "Hidrófugo Inorgánico tipo SIKA",
+            "unidad": "Kg",
+            "incid": 0.3,
+            "precio": 2366.35
+          }
+        ]
+      },
+      {
+        "clave": "03.01",
+        "rubro": "03",
+        "item": "01",
+        "descripcion": "Piso H\"A\" 0,12",
+        "unidad": "m2",
+        "cod_tar": "5164",
+        "subcontrato": "W",
+        "cantidad": 630.0,
+        "pu": 104545.88450704225,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.8793,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 1.4748,
+            "precio": 10000.0
+          },
+          {
+            "cod_ins": "1131",
+            "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 6mm Q188.",
+            "unidad": "Kg",
+            "incid": 3.3,
+            "precio": 1450.3286384976525
+          },
+          {
+            "cod_ins": "1212",
+            "nombre": "Alambre negro recocido Nro. 16.",
+            "unidad": "Kg",
+            "incid": 0.02,
+            "precio": 4457.0
+          },
+          {
+            "cod_ins": "1412",
+            "nombre": "Cemento Portland p/espolvoreado (alisado)",
+            "unidad": "Kg",
+            "incid": 3.0,
+            "precio": 396.28
+          },
+          {
+            "cod_ins": "1821",
+            "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
+            "unidad": "m3",
+            "incid": 0.132,
+            "precio": 511800.0
+          },
+          {
+            "cod_ins": "1900",
+            "nombre": "Alquiler Bomba Hormigón Elaborado",
+            "unidad": "m3",
+            "incid": 0.132,
+            "precio": 3660.0
+          },
+          {
+            "cod_ins": "2433",
+            "nombre": "Film de polietileno 200 micrones",
+            "unidad": "m2",
+            "incid": 1.1,
+            "precio": 2276.0
+          }
+        ]
+      },
+      {
+        "clave": "03.02",
+        "rubro": "03",
+        "item": "02",
+        "descripcion": "Alisado mecánico helicóptero -2",
+        "unidad": "m2",
+        "cod_tar": "5169",
+        "subcontrato": "",
+        "cantidad": 150.0,
+        "pu": 13712.24,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.25,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.25,
+            "precio": 10000.0
+          },
+          {
+            "cod_ins": "5169",
+            "nombre": "Endurecedor no metálico color para pisos",
+            "unidad": "Kg",
+            "incid": 4.0,
+            "precio": 1615.56
+          },
+          {
+            "cod_ins": "5172",
+            "nombre": "Alquiler alisadora mecánica (helicóptero)",
+            "unidad": "hs",
+            "incid": 0.05,
+            "precio": 20000.0
+          }
+        ]
+      },
+      {
+        "clave": "03.03",
+        "rubro": "03",
+        "item": "03",
+        "descripcion": "Aserrado y tomado juntas c/Sikaflex",
+        "unidad": "ml",
+        "cod_tar": "5177",
+        "subcontrato": "",
+        "cantidad": 200.0,
+        "pu": 7875.0,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.045,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "5165",
+            "nombre": "Sellador Sikaflex PRO-3",
+            "unidad": "lt",
+            "incid": 0.07,
+            "precio": 60000.0
+          },
+          {
+            "cod_ins": "5166",
+            "nombre": "Fondo junta polietileno celda cerrada 3/8\"",
+            "unidad": "ml",
+            "incid": 1.0,
+            "precio": 3000.0
+          }
+        ]
+      },
+      {
+        "clave": "04.01",
+        "rubro": "04",
+        "item": "01",
+        "descripcion": "Carpeta armada -1",
+        "unidad": "m2",
+        "cod_tar": "1250",
+        "subcontrato": "W",
+        "cantidad": 693.0,
+        "pu": 49309.3272972973,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.49,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.72,
+            "precio": 10000.0
+          },
+          {
+            "cod_ins": "1132",
+            "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 5mm Q131.",
+            "unidad": "Kg",
+            "incid": 2.4,
+            "precio": 1408.0405405405404
+          },
+          {
+            "cod_ins": "1180",
+            "nombre": "Separador Caballete Hormigón Losa St/25",
+            "unidad": "un",
+            "incid": 4.0,
+            "precio": 80.0
+          },
+          {
+            "cod_ins": "1212",
+            "nombre": "Alambre negro recocido Nro. 16.",
+            "unidad": "Kg",
+            "incid": 0.02,
+            "precio": 4457.0
+          },
+          {
+            "cod_ins": "1700",
+            "nombre": "Ligante cementicio SikaCim Haftemulsion",
+            "unidad": "Lt",
+            "incid": 0.3,
+            "precio": 8735.3
+          },
+          {
+            "cod_ins": "1821",
+            "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
+            "unidad": "m3",
+            "incid": 0.055,
+            "precio": 511800.0
+          },
+          {
+            "cod_ins": "1900",
+            "nombre": "Alquiler Bomba Hormigón Elaborado",
+            "unidad": "m3",
+            "incid": 0.055,
+            "precio": 3660.0
+          }
+        ]
+      },
+      {
+        "clave": "04.02",
+        "rubro": "04",
+        "item": "02",
+        "descripcion": "Alisado mecánico helicóptero -1",
+        "unidad": "m2",
+        "cod_tar": "5169",
+        "subcontrato": "",
+        "cantidad": 190.0,
+        "pu": 13712.24,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.25,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.25,
+            "precio": 10000.0
+          },
+          {
+            "cod_ins": "5169",
+            "nombre": "Endurecedor no metálico color para pisos",
+            "unidad": "Kg",
+            "incid": 4.0,
+            "precio": 1615.56
+          },
+          {
+            "cod_ins": "5172",
+            "nombre": "Alquiler alisadora mecánica (helicóptero)",
+            "unidad": "hs",
+            "incid": 0.05,
+            "precio": 20000.0
+          }
+        ]
+      },
+      {
+        "clave": "04.03",
+        "rubro": "04",
+        "item": "03",
+        "descripcion": "Aserrado y tomado de juntas c/Sikaflex carpeta -1",
+        "unidad": "ml",
+        "cod_tar": "5178",
+        "subcontrato": "",
+        "cantidad": 220.0,
+        "pu": 4875.0,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.045,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "5165",
+            "nombre": "Sellador Sikaflex PRO-3",
+            "unidad": "lt",
+            "incid": 0.07,
+            "precio": 60000.0
+          }
+        ]
+      },
+      {
+        "clave": "04.04",
+        "rubro": "04",
+        "item": "04",
+        "descripcion": "Carpeta armada Galpón",
+        "unidad": "m2",
+        "cod_tar": "1250",
+        "subcontrato": "W",
+        "cantidad": 693.0,
+        "pu": 49309.3272972973,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.49,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.72,
+            "precio": 10000.0
+          },
+          {
+            "cod_ins": "1132",
+            "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 5mm Q131.",
+            "unidad": "Kg",
+            "incid": 2.4,
+            "precio": 1408.0405405405404
+          },
+          {
+            "cod_ins": "1180",
+            "nombre": "Separador Caballete Hormigón Losa St/25",
+            "unidad": "un",
+            "incid": 4.0,
+            "precio": 80.0
+          },
+          {
+            "cod_ins": "1212",
+            "nombre": "Alambre negro recocido Nro. 16.",
+            "unidad": "Kg",
+            "incid": 0.02,
+            "precio": 4457.0
+          },
+          {
+            "cod_ins": "1700",
+            "nombre": "Ligante cementicio SikaCim Haftemulsion",
+            "unidad": "Lt",
+            "incid": 0.3,
+            "precio": 8735.3
+          },
+          {
+            "cod_ins": "1821",
+            "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
+            "unidad": "m3",
+            "incid": 0.055,
+            "precio": 511800.0
+          },
+          {
+            "cod_ins": "1900",
+            "nombre": "Alquiler Bomba Hormigón Elaborado",
+            "unidad": "m3",
+            "incid": 0.055,
+            "precio": 3660.0
+          }
+        ]
+      },
+      {
+        "clave": "04.05",
+        "rubro": "04",
+        "item": "05",
+        "descripcion": "Alisado mecánico helicóptero Galpón",
+        "unidad": "m2",
+        "cod_tar": "5169",
+        "subcontrato": "",
+        "cantidad": 693.0,
+        "pu": 13712.24,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.25,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "000116",
+            "nombre": "Ayudante.",
+            "unidad": "hs",
+            "incid": 0.25,
+            "precio": 10000.0
+          },
+          {
+            "cod_ins": "5169",
+            "nombre": "Endurecedor no metálico color para pisos",
+            "unidad": "Kg",
+            "incid": 4.0,
+            "precio": 1615.56
+          },
+          {
+            "cod_ins": "5172",
+            "nombre": "Alquiler alisadora mecánica (helicóptero)",
+            "unidad": "hs",
+            "incid": 0.05,
+            "precio": 20000.0
+          }
+        ]
+      },
+      {
+        "clave": "04.06",
+        "rubro": "04",
+        "item": "06",
+        "descripcion": "Aserrado y tomado de juntas carpeta Galpón",
+        "unidad": "ml",
+        "cod_tar": "5173",
+        "subcontrato": "",
+        "cantidad": 260.0,
+        "pu": 9475.0,
+        "precio_manual": false,
+        "sin_precio": [],
+        "insumos": [
+          {
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.045,
+            "precio": 15000.0
+          },
+          {
+            "cod_ins": "5167",
+            "nombre": "Relleno epoxi semirrígido Sikadur-51 SL",
+            "unidad": "lt",
+            "incid": 0.11,
+            "precio": 80000.0
+          }
+        ]
+      }
+    ],
+    "precios": {
+      "000110": 1340.0,
+      "000114": 15000.0,
+      "000116": 10000.0,
+      "1131": 1450.3286384976525,
+      "1411": 396.28,
+      "1511": 79015.0,
+      "1630": 200000.0,
+      "5170": 1070.0,
+      "101162": 46539.38,
+      "101250": 15650.0,
+      "101351": 840000.0,
+      "202423": 27000.0,
+      "202426": 21900.0,
+      "202621": 29000.0,
+      "202651": 25050.0,
+      "505169": 7250.0,
+      "5172": 20000.0,
+      "1821": 511800.0,
+      "102162": 22920.0,
+      "102351": 672000.0,
+      "1129": 1920.0,
+      "1212": 4457.0,
+      "1223": 4900.0,
+      "1322": 2700.0,
+      "1341": 4000.0,
+      "1700": 8735.3,
+      "2123": 1450.0,
+      "2132": 2127.0,
+      "2211": 500.0,
+      "2212": 500.0,
+      "2221": 141346.0,
+      "2222": 180000.0,
+      "2251": 2366.35,
+      "5169": 1615.56,
+      "202010": 28500.0,
+      "1124": 2303.7837837837837,
+      "2M2310": 126540.0,
+      "2M2320": 141750.0,
+      "2M2411": 168750.0,
+      "2M2412": 142200.0,
+      "2M2413": 189270.0,
+      "2M2414": 176400.0,
+      "2M2415": 193950.0,
+      "2M2418": 16425.0,
+      "2M2421": 20115.0,
+      "2M2422": 22050.0,
+      "2M2423": 24300.0,
+      "2M2424": 26100.0,
+      "2M2425": 16200.0,
+      "2M2426": 19710.0,
+      "2M2631": 12150.0,
+      "2M2632": 17100.0,
+      "2M2634": 12375.0,
+      "2M2635": 17550.0,
+      "2M2641": 10395.0,
+      "2M2642": 12150.0,
+      "2M2643": 16200.0,
+      "2M2644": 17820.0,
+      "2M2651": 22545.0,
+      "2M2652": 29250.0,
+      "2M2653": 33750.0,
+      "2M2654": 37125.0,
+      "2M2671": 35370.0,
+      "2M2672": 40230.0,
+      "1180": 80.0,
+      "1900": 3660.0,
+      "505167": 675.0,
+      "5165": 60000.0,
+      "5166": 3000.0,
+      "5167": 80000.0,
+      "1132": 1408.0405405405404,
+      "2230": 400.0,
+      "2282": 400.0,
+      "2283": 400.0,
+      "2433": 2276.0,
+      "2500": 5000.0,
+      "101161": 43991.25,
+      "101163": 49087.5,
+      "102161": 21615.0,
+      "102163": 24225.0,
+      "505162": 24045.0,
+      "505163": 25350.0,
+      "5E5165": 19836.0,
+      "5E5166": 20880.0,
+      "505165": 24795.0,
+      "505166": 26100.0,
+      "505170": 2160.0,
+      "1412": 396.28,
+      "200115": 2200.0,
+      "505164": 30577.5,
+      "102250": 14550.0,
+      "5E5164": 27937.5,
+      "2M2621": 28760.0
+    }
+  },
+  "estados": {
+    "01.01": "a_realizar",
+    "02.01": "a_realizar",
+    "02.02": "a_realizar",
+    "03.01": "a_realizar",
+    "03.02": "a_realizar",
+    "03.03": "a_realizar",
+    "04.01": "a_realizar",
+    "04.02": "a_realizar",
+    "04.03": "a_realizar",
+    "04.04": "a_realizar",
+    "04.05": "a_realizar",
+    "04.06": "a_realizar"
+  },
+  "adicionales": []
+}

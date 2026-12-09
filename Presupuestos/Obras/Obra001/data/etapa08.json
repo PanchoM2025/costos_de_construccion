@@ -1,11 +1,10 @@
 {
-  "numero": 1,
-  "nombre": "Carpetas Alisadas MdeO propia",
-  "fecha": "2026-11-26",
+  "numero": 8,
+  "nombre": "Pisos Industriales",
+  "fecha": "2026-12-01",
   "archivo_precios": "PU_2026-11-02.xlsx",
   "precios": {
-    "000114": 15000.0,
-    "000116": 10000.0,
+    "102250": 18792.0,
     "1132": 2800.0,
     "1180": 300.0,
     "1212": 4500.0,
@@ -15,7 +14,11 @@
     "505169": 9000.0,
     "5169": 2500.0,
     "505167": 360.0,
-    "5167": 80000.0
+    "5167": 80000.0,
+    "1131": 3000.0,
+    "2433": 350.0,
+    "5E5165": 19836.0,
+    "2500": 5000.0
   },
   "items": [
     {
@@ -25,33 +28,22 @@
       "descripcion": "Carpeta armada -1",
       "unidad": "m2",
       "cod_tar": "1250",
-      "subcontrato": "W",
+      "subcontrato": "E",
       "cantidad": 693.0,
-      "pu": 48755.0,
+      "pu": 55947.0,
       "pu_manual": null,
       "finaliza": false,
       "sin_precio": [],
       "adicional": false,
       "insumos": [
         {
-          "cod_ins": "000114",
-          "nombre": "Oficial.",
-          "unidad": "hs",
-          "incid_base": 0.4,
-          "incid": 0.4,
-          "precio_base": 15000.0,
-          "precio": 15000.0,
-          "mod_incid": false,
-          "mod_precio": false
-        },
-        {
-          "cod_ins": "000116",
-          "nombre": "Ayudante.",
-          "unidad": "hs",
-          "incid_base": 0.56,
-          "incid": 0.56,
-          "precio_base": 10000.0,
-          "precio": 10000.0,
+          "cod_ins": "102250",
+          "nombre": "Subcontrato tipo E, Carpeta armada s/piso esp. 0,05",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 18792.0,
+          "precio": 18792.0,
           "mod_incid": false,
           "mod_precio": false
         },
@@ -208,33 +200,22 @@
       "descripcion": "Carpeta armada Galpón",
       "unidad": "m2",
       "cod_tar": "1250",
-      "subcontrato": "W",
+      "subcontrato": "E",
       "cantidad": 693.0,
-      "pu": 48755.0,
+      "pu": 55947.0,
       "pu_manual": null,
       "finaliza": false,
       "sin_precio": [],
       "adicional": false,
       "insumos": [
         {
-          "cod_ins": "000114",
-          "nombre": "Oficial.",
-          "unidad": "hs",
-          "incid_base": 0.4,
-          "incid": 0.4,
-          "precio_base": 15000.0,
-          "precio": 15000.0,
-          "mod_incid": false,
-          "mod_precio": false
-        },
-        {
-          "cod_ins": "000116",
-          "nombre": "Ayudante.",
-          "unidad": "hs",
-          "incid_base": 0.56,
-          "incid": 0.56,
-          "precio_base": 10000.0,
-          "precio": 10000.0,
+          "cod_ins": "102250",
+          "nombre": "Subcontrato tipo E, Carpeta armada s/piso esp. 0,05",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 18792.0,
+          "precio": 18792.0,
           "mod_incid": false,
           "mod_precio": false
         },
@@ -383,9 +364,141 @@
           "mod_precio": false
         }
       ]
+    },
+    {
+      "clave": "04.01",
+      "rubro": "04",
+      "item": "01",
+      "descripcion": "Piso H\"A\" 0,12",
+      "unidad": "m2",
+      "cod_tar": "5165",
+      "subcontrato": "E",
+      "cantidad": 630.0,
+      "pu": 117811.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "1131",
+          "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 6mm Q188.",
+          "unidad": "Kg",
+          "incid_base": 3.3,
+          "incid": 3.3,
+          "precio_base": 3000.0,
+          "precio": 3000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1212",
+          "nombre": "Alambre negro recocido Nro. 16.",
+          "unidad": "Kg",
+          "incid_base": 0.02,
+          "incid": 0.02,
+          "precio_base": 4500.0,
+          "precio": 4500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1821",
+          "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
+          "unidad": "m3",
+          "incid_base": 0.16,
+          "incid": 0.16,
+          "precio_base": 480000.0,
+          "precio": 480000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1900",
+          "nombre": "Alquiler Bomba Hormigón Elaborado",
+          "unidad": "m3",
+          "incid_base": 0.16,
+          "incid": 0.16,
+          "precio_base": 5000.0,
+          "precio": 5000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "2433",
+          "nombre": "Film de polietileno 200 micrones",
+          "unidad": "m2",
+          "incid_base": 1.1,
+          "incid": 1.1,
+          "precio_base": 350.0,
+          "precio": 350.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "5169",
+          "nombre": "Endurecedor no metálico color para pisos",
+          "unidad": "Kg",
+          "incid_base": 4.0,
+          "incid": 4.0,
+          "precio_base": 2500.0,
+          "precio": 2500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "5E5165",
+          "nombre": "Subcontrato tipo E, Piso Hormigón Armado alisado mecánico color 0,15m.",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 19836.0,
+          "precio": 19836.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    },
+    {
+      "clave": "04.02",
+      "rubro": "04",
+      "item": "02",
+      "descripcion": "Juntas perimetrales c/Siding",
+      "unidad": "ml",
+      "cod_tar": "5170",
+      "subcontrato": "S",
+      "cantidad": 505.0,
+      "pu": 7950.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "2500",
+          "nombre": "Siding cementicio (360x19x6)",
+          "unidad": "ml",
+          "incid_base": 1.05,
+          "incid": 1.05,
+          "precio_base": 5000.0,
+          "precio": 5000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "505170",
+          "nombre": "M. de obra Juntas c/Siding",
+          "unidad": "ml",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 0.0,
+          "precio": 2700.0,
+          "mod_incid": false,
+          "mod_precio": true
+        }
+      ]
     }
   ],
-  "total": 103850670.0,
-  "guardado": "2026-11-26 18:48",
-  "variante": 2
+  "total": 192054462.0,
+  "guardado": "2026-12-01 16:37"
 }

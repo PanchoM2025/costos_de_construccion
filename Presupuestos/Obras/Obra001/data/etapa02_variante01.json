@@ -1,0 +1,154 @@
+{
+  "numero": 2,
+  "nombre": "Piso Nivel - 2 Subcontrato",
+  "fecha": "2026-11-26",
+  "archivo_precios": "PU_2026-11-02.xlsx",
+  "precios": {
+    "1131": 3000.0,
+    "1212": 4500.0,
+    "1821": 480000.0,
+    "1900": 5000.0,
+    "2433": 350.0,
+    "5169": 2500.0,
+    "5E5165": 19836.0,
+    "2500": 5000.0
+  },
+  "items": [
+    {
+      "clave": "04.01",
+      "rubro": "04",
+      "item": "01",
+      "descripcion": "Piso H\"A\" 0,12",
+      "unidad": "m2",
+      "cod_tar": "5165",
+      "subcontrato": "E",
+      "cantidad": 630.0,
+      "pu": 117811.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "1131",
+          "nombre": "Malla de Acero tipo Sima 15x15 - Diam. 6mm Q188.",
+          "unidad": "Kg",
+          "incid_base": 3.3,
+          "incid": 3.3,
+          "precio_base": 3000.0,
+          "precio": 3000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1212",
+          "nombre": "Alambre negro recocido Nro. 16.",
+          "unidad": "Kg",
+          "incid_base": 0.02,
+          "incid": 0.02,
+          "precio_base": 4500.0,
+          "precio": 4500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1821",
+          "nombre": "Hormigón Elaborado p/Estructuras as. 15 - Tbk 210",
+          "unidad": "m3",
+          "incid_base": 0.16,
+          "incid": 0.16,
+          "precio_base": 480000.0,
+          "precio": 480000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "1900",
+          "nombre": "Alquiler Bomba Hormigón Elaborado",
+          "unidad": "m3",
+          "incid_base": 0.16,
+          "incid": 0.16,
+          "precio_base": 5000.0,
+          "precio": 5000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "2433",
+          "nombre": "Film de polietileno 200 micrones",
+          "unidad": "m2",
+          "incid_base": 1.1,
+          "incid": 1.1,
+          "precio_base": 350.0,
+          "precio": 350.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "5169",
+          "nombre": "Endurecedor no metálico color para pisos",
+          "unidad": "Kg",
+          "incid_base": 4.0,
+          "incid": 4.0,
+          "precio_base": 2500.0,
+          "precio": 2500.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "5E5165",
+          "nombre": "Subcontrato tipo E, Piso Hormigón Armado alisado mecánico color 0,15m.",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 19836.0,
+          "precio": 19836.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    },
+    {
+      "clave": "04.02",
+      "rubro": "04",
+      "item": "02",
+      "descripcion": "Juntas perimetrales c/Siding",
+      "unidad": "ml",
+      "cod_tar": "5170",
+      "subcontrato": "S",
+      "cantidad": 505.0,
+      "pu": 7950.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "2500",
+          "nombre": "Siding cementicio (360x19x6)",
+          "unidad": "ml",
+          "incid_base": 1.05,
+          "incid": 1.05,
+          "precio_base": 5000.0,
+          "precio": 5000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "505170",
+          "nombre": "M. de obra Juntas c/Siding",
+          "unidad": "ml",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 0.0,
+          "precio": 2700.0,
+          "mod_incid": false,
+          "mod_precio": true
+        }
+      ]
+    }
+  ],
+  "total": 78235680.0,
+  "guardado": "2026-11-26 19:41",
+  "variante": 1
+}

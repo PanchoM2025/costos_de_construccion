@@ -1,0 +1,130 @@
+{
+  "numero": 6,
+  "nombre": "Revoques SubContratos",
+  "fecha": "2026-12-01",
+  "archivo_precios": "PU_2026-11-02.xlsx",
+  "precios": {
+    "2282": 400.0,
+    "2283": 400.0,
+    "2M2651": 22545.0,
+    "1411": 580.0,
+    "202621": 29000.0,
+    "2221": 150000.0,
+    "2251": 2700.0
+  },
+  "items": [
+    {
+      "clave": "03.02",
+      "rubro": "03",
+      "item": "02",
+      "descripcion": "Revoque interior",
+      "unidad": "m2",
+      "cod_tar": "2651",
+      "subcontrato": "M",
+      "cantidad": 30.0,
+      "pu": 38545.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "2282",
+          "nombre": "Premezcla para revoque grueso",
+          "unidad": "Kg",
+          "incid_base": 35.0,
+          "incid": 35.0,
+          "precio_base": 400.0,
+          "precio": 400.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "2283",
+          "nombre": "Premezcla para revoque fino",
+          "unidad": "Kg",
+          "incid_base": 5.0,
+          "incid": 5.0,
+          "precio_base": 400.0,
+          "precio": 400.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "2M2651",
+          "nombre": "M. de Obra c/premezcla Revoque completo interior a la cal en muros PB.",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 22545.0,
+          "precio": 22545.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    },
+    {
+      "clave": "03.03",
+      "rubro": "03",
+      "item": "03",
+      "descripcion": "Revoque exterior",
+      "unidad": "m2",
+      "cod_tar": "2621",
+      "subcontrato": "S",
+      "cantidad": 30.0,
+      "pu": 35090.0,
+      "pu_manual": null,
+      "finaliza": false,
+      "sin_precio": [],
+      "adicional": false,
+      "insumos": [
+        {
+          "cod_ins": "1411",
+          "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
+          "unidad": "Kg",
+          "incid_base": 6.0,
+          "incid": 6.0,
+          "precio_base": 580.0,
+          "precio": 580.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "202621",
+          "nombre": "M. de Obra Revoque impermeable vertical alisado",
+          "unidad": "m2",
+          "incid_base": 1.0,
+          "incid": 1.0,
+          "precio_base": 29000.0,
+          "precio": 29000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "2221",
+          "nombre": "Arena Mediana",
+          "unidad": "m3",
+          "incid_base": 0.012,
+          "incid": 0.012,
+          "precio_base": 150000.0,
+          "precio": 150000.0,
+          "mod_incid": false,
+          "mod_precio": false
+        },
+        {
+          "cod_ins": "2251",
+          "nombre": "Hidrófugo Inorgánico tipo SIKA",
+          "unidad": "Kg",
+          "incid_base": 0.3,
+          "incid": 0.3,
+          "precio_base": 2700.0,
+          "precio": 2700.0,
+          "mod_incid": false,
+          "mod_precio": false
+        }
+      ]
+    }
+  ],
+  "total": 2209050.0,
+  "guardado": "2026-12-01 16:25"
+}

@@ -3,7 +3,7 @@
     "archivo": "obra000.json",
     "version": 0,
     "archivo_precios": "PU_2026-11-02.xlsx",
-    "fecha": "2026-11-26 13:47",
+    "fecha": "2026-12-01 14:49",
     "rubros": {
       "01": "Trabajos preparatorios",
       "02": "Cordón de Contención",
@@ -52,7 +52,7 @@
         "cod_tar": "2426",
         "subcontrato": "",
         "cantidad": 60.0,
-        "pu": 74350.0,
+        "pu": 75470.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -75,7 +75,7 @@
             "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
             "unidad": "Kg",
             "incid": 4.0,
-            "precio": 300.0
+            "precio": 580.0
           },
           {
             "cod_ins": "2132",
@@ -109,7 +109,7 @@
         "cod_tar": "2010",
         "subcontrato": "",
         "cantidad": 30.0,
-        "pu": 119906.4,
+        "pu": 132506.4,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -146,7 +146,7 @@
             "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
             "unidad": "Kg",
             "incid": 45.0,
-            "precio": 300.0
+            "precio": 580.0
           },
           {
             "cod_ins": "1511",
@@ -171,60 +171,32 @@
         "descripcion": "Revoque interior",
         "unidad": "m2",
         "cod_tar": "2651",
-        "subcontrato": "",
+        "subcontrato": "M",
         "cantidad": 30.0,
-        "pu": 36385.0,
+        "pu": 38545.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
           {
-            "cod_ins": "000114",
-            "nombre": "Oficial.",
-            "unidad": "hs",
-            "incid": 1.15,
-            "precio": 15000.0
-          },
-          {
-            "cod_ins": "000116",
-            "nombre": "Ayudante.",
-            "unidad": "hs",
-            "incid": 0.78,
-            "precio": 10000.0
-          },
-          {
-            "cod_ins": "1411",
-            "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
+            "cod_ins": "2282",
+            "nombre": "Premezcla para revoque grueso",
             "unidad": "Kg",
-            "incid": 4.7,
-            "precio": 300.0
+            "incid": 35.0,
+            "precio": 400.0
           },
           {
-            "cod_ins": "2211",
-            "nombre": "Cal Hidraúlica",
+            "cod_ins": "2283",
+            "nombre": "Premezcla para revoque fino",
             "unidad": "Kg",
-            "incid": 6.6,
-            "precio": 500.0
+            "incid": 5.0,
+            "precio": 400.0
           },
           {
-            "cod_ins": "2212",
-            "nombre": "Cal Aerea",
-            "unidad": "Kg",
-            "incid": 0.65,
-            "precio": 500.0
-          },
-          {
-            "cod_ins": "2221",
-            "nombre": "Arena Mediana",
-            "unidad": "m3",
-            "incid": 0.03,
-            "precio": 150000.0
-          },
-          {
-            "cod_ins": "2222",
-            "nombre": "Arena Fina",
-            "unidad": "m3",
-            "incid": 0.01,
-            "precio": 180000.0
+            "cod_ins": "2M2651",
+            "nombre": "M. de Obra c/premezcla Revoque completo interior a la cal en muros PB.",
+            "unidad": "m2",
+            "incid": 1.0,
+            "precio": 22545.0
           }
         ]
       },
@@ -235,32 +207,25 @@
         "descripcion": "Revoque exterior",
         "unidad": "m2",
         "cod_tar": "2621",
-        "subcontrato": "",
+        "subcontrato": "S",
         "cantidad": 30.0,
-        "pu": 42125.0,
+        "pu": 48285.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
-          {
-            "cod_ins": "000114",
-            "nombre": "Oficial.",
-            "unidad": "hs",
-            "incid": 1.2,
-            "precio": 15000.0
-          },
-          {
-            "cod_ins": "000116",
-            "nombre": "Ayudante.",
-            "unidad": "hs",
-            "incid": 1.1,
-            "precio": 10000.0
-          },
           {
             "cod_ins": "1411",
             "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
             "unidad": "Kg",
             "incid": 22.0,
-            "precio": 300.0
+            "precio": 580.0
+          },
+          {
+            "cod_ins": "202621",
+            "nombre": "M. de Obra Revoque impermeable vertical alisado",
+            "unidad": "m2",
+            "incid": 1.0,
+            "precio": 29000.0
           },
           {
             "cod_ins": "2221",
@@ -512,19 +477,19 @@
         "item": "03",
         "descripcion": "Aserrado y tomado de juntas carpeta -1",
         "unidad": "ml",
-        "cod_tar": "5173S",
+        "cod_tar": "5173",
         "subcontrato": "",
         "cantidad": 462.0,
-        "pu": 10760.0,
+        "pu": 11075.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
           {
-            "cod_ins": "505167",
-            "nombre": "Subcontrato de Aserrado y Tomado de juntas",
-            "unidad": "ml",
-            "incid": 1.0,
-            "precio": 360.0
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.045,
+            "precio": 15000.0
           },
           {
             "cod_ins": "5167",
@@ -655,19 +620,19 @@
         "item": "06",
         "descripcion": "Aserrado y tomado de juntas carpeta Galpón",
         "unidad": "ml",
-        "cod_tar": "5173S",
+        "cod_tar": "5173",
         "subcontrato": "",
         "cantidad": 462.0,
-        "pu": 10760.0,
+        "pu": 11075.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
           {
-            "cod_ins": "505167",
-            "nombre": "Subcontrato de Aserrado y Tomado de juntas",
-            "unidad": "ml",
-            "incid": 1.0,
-            "precio": 360.0
+            "cod_ins": "000114",
+            "nombre": "Oficial.",
+            "unidad": "hs",
+            "incid": 0.045,
+            "precio": 15000.0
           },
           {
             "cod_ins": "5167",
@@ -687,7 +652,7 @@
         "cod_tar": "1351",
         "subcontrato": "",
         "cantidad": 3.0,
-        "pu": 1348784.5,
+        "pu": 1441184.5,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -745,7 +710,7 @@
             "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
             "unidad": "Kg",
             "incid": 330.0,
-            "precio": 300.0
+            "precio": 580.0
           },
           {
             "cod_ins": "1511",
@@ -772,7 +737,7 @@
         "cod_tar": "2423",
         "subcontrato": "",
         "cantidad": 60.0,
-        "pu": 56375.0,
+        "pu": 57495.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
@@ -795,7 +760,7 @@
             "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
             "unidad": "Kg",
             "incid": 4.0,
-            "precio": 300.0
+            "precio": 580.0
           },
           {
             "cod_ins": "2123",
@@ -827,60 +792,32 @@
         "descripcion": "Revoque pared",
         "unidad": "m2",
         "cod_tar": "2651",
-        "subcontrato": "",
+        "subcontrato": "M",
         "cantidad": 120.0,
-        "pu": 36385.0,
+        "pu": 38545.0,
         "precio_manual": false,
         "sin_precio": [],
         "insumos": [
           {
-            "cod_ins": "000114",
-            "nombre": "Oficial.",
-            "unidad": "hs",
-            "incid": 1.15,
-            "precio": 15000.0
-          },
-          {
-            "cod_ins": "000116",
-            "nombre": "Ayudante.",
-            "unidad": "hs",
-            "incid": 0.78,
-            "precio": 10000.0
-          },
-          {
-            "cod_ins": "1411",
-            "nombre": "Cemento Portland normal bolsa de 50Kgr - 3 pliegos",
+            "cod_ins": "2282",
+            "nombre": "Premezcla para revoque grueso",
             "unidad": "Kg",
-            "incid": 4.7,
-            "precio": 300.0
+            "incid": 35.0,
+            "precio": 400.0
           },
           {
-            "cod_ins": "2211",
-            "nombre": "Cal Hidraúlica",
+            "cod_ins": "2283",
+            "nombre": "Premezcla para revoque fino",
             "unidad": "Kg",
-            "incid": 6.6,
-            "precio": 500.0
+            "incid": 5.0,
+            "precio": 400.0
           },
           {
-            "cod_ins": "2212",
-            "nombre": "Cal Aerea",
-            "unidad": "Kg",
-            "incid": 0.65,
-            "precio": 500.0
-          },
-          {
-            "cod_ins": "2221",
-            "nombre": "Arena Mediana",
-            "unidad": "m3",
-            "incid": 0.03,
-            "precio": 150000.0
-          },
-          {
-            "cod_ins": "2222",
-            "nombre": "Arena Fina",
-            "unidad": "m3",
-            "incid": 0.01,
-            "precio": 180000.0
+            "cod_ins": "2M2651",
+            "nombre": "M. de Obra c/premezcla Revoque completo interior a la cal en muros PB.",
+            "unidad": "m2",
+            "incid": 1.0,
+            "precio": 22545.0
           }
         ]
       }
@@ -889,12 +826,12 @@
       "000114": 15000.0,
       "000116": 10000.0,
       "1131": 3000.0,
-      "1411": 300.0,
+      "1411": 580.0,
       "1511": 180000.0,
       "1630": 200000.0,
       "5170": 1070.0,
-      "101162": 34500.0,
-      "101250": 10500.0,
+      "101162": 46539.38,
+      "101250": 8700.0,
       "101351": 840000.0,
       "202423": 27000.0,
       "202426": 21900.0,
@@ -903,9 +840,9 @@
       "505169": 9000.0,
       "5172": 20000.0,
       "1821": 480000.0,
-      "102162": 27600.0,
+      "102162": 22920.0,
       "102351": 672000.0,
-      "102250": 8400.0,
+      "102250": 18792.0,
       "2221": 150000.0,
       "2222": 180000.0,
       "1129": 1920.0,
@@ -963,24 +900,35 @@
       "2230": 400.0,
       "2282": 400.0,
       "2283": 400.0,
-      "2500": 5000.0
-    },
-    "precios_actualizados": "2026-11-26 14:24"
+      "2500": 5000.0,
+      "101161": 43991.25,
+      "102161": 21615.0,
+      "101163": 49087.5,
+      "102163": 24225.0,
+      "505162": 24045.0,
+      "505163": 25350.0,
+      "505164": 23490.0,
+      "505165": 24795.0,
+      "505166": 26100.0,
+      "5E5166": 20880.0,
+      "5E5165": 19836.0,
+      "5E5164": 18792.0
+    }
   },
   "estados": {
     "01.01": "a_realizar",
-    "02.01": "a_realizar",
-    "03.01": "a_realizar",
-    "03.02": "a_realizar",
-    "03.03": "a_realizar",
-    "04.01": "a_realizar",
-    "04.02": "a_realizar",
+    "02.01": "en_curso",
+    "03.01": "en_curso",
+    "03.02": "en_curso",
+    "03.03": "en_curso",
+    "04.01": "en_curso",
+    "04.02": "en_curso",
     "05.01": "en_curso",
     "05.02": "en_curso",
-    "05.03": "en_curso",
+    "05.03": "a_realizar",
     "05.04": "en_curso",
     "05.05": "en_curso",
-    "05.06": "en_curso",
+    "05.06": "a_realizar",
     "06.01": "a_realizar",
     "07.01": "a_realizar",
     "07.02": "a_realizar"

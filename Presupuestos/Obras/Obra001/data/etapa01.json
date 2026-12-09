@@ -1,6 +1,6 @@
 {
   "numero": 1,
-  "nombre": "Carpetas Alisadas c/mezcla",
+  "nombre": "Carpetas Alisadas Mdeo propia",
   "fecha": "2026-11-26",
   "archivo_precios": "PU_2026-11-02.xlsx",
   "precios": {
@@ -14,7 +14,6 @@
     "1900": 5000.0,
     "5169": 2500.0,
     "5172": 20000.0,
-    "505167": 360.0,
     "5167": 80000.0
   },
   "items": [
@@ -190,23 +189,23 @@
       "item": "03",
       "descripcion": "Aserrado y tomado de juntas carpeta -1",
       "unidad": "ml",
-      "cod_tar": "5173S",
+      "cod_tar": "5173",
       "subcontrato": "",
       "cantidad": 462.0,
-      "pu": 10760.0,
+      "pu": 11075.0,
       "pu_manual": null,
       "finaliza": false,
       "sin_precio": [],
       "adicional": false,
       "insumos": [
         {
-          "cod_ins": "505167",
-          "nombre": "Subcontrato de Aserrado y Tomado de juntas",
-          "unidad": "ml",
-          "incid_base": 1.0,
-          "incid": 1.0,
-          "precio_base": 360.0,
-          "precio": 360.0,
+          "cod_ins": "000114",
+          "nombre": "Oficial.",
+          "unidad": "hs",
+          "incid_base": 0.045,
+          "incid": 0.045,
+          "precio_base": 15000.0,
+          "precio": 15000.0,
           "mod_incid": false,
           "mod_precio": false
         },
@@ -395,23 +394,23 @@
       "item": "06",
       "descripcion": "Aserrado y tomado de juntas carpeta Galpón",
       "unidad": "ml",
-      "cod_tar": "5173S",
+      "cod_tar": "5173",
       "subcontrato": "",
       "cantidad": 462.0,
-      "pu": 10760.0,
+      "pu": 11075.0,
       "pu_manual": null,
       "finaliza": false,
       "sin_precio": [],
       "adicional": false,
       "insumos": [
         {
-          "cod_ins": "505167",
-          "nombre": "Subcontrato de Aserrado y Tomado de juntas",
-          "unidad": "ml",
-          "incid_base": 1.0,
-          "incid": 1.0,
-          "precio_base": 360.0,
-          "precio": 360.0,
+          "cod_ins": "000114",
+          "nombre": "Oficial.",
+          "unidad": "hs",
+          "incid_base": 0.045,
+          "incid": 0.045,
+          "precio_base": 15000.0,
+          "precio": 15000.0,
           "mod_incid": false,
           "mod_precio": false
         },
@@ -429,6 +428,6 @@
       ]
     }
   ],
-  "total": 101425170.0,
-  "guardado": "2026-11-26 18:40"
+  "total": 101716230.0,
+  "guardado": "2026-11-26 19:33"
 }
