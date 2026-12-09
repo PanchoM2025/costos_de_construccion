@@ -264,8 +264,41 @@ def _normalizar_cod_ins(v) -> str:
     return s
 
 
+def _completar_unidad_compra(conn: sqlite3.Connection):
+    """Bases de obra viejas: agrega las columnas unidad_compra / factor_compra a insumos
+    y completa las vacías con las del Master (solo si la unidad técnica coincide).
+    Lo que ya tenga la obra no se toca. Si algo falla, la obra se abre igual."""
+    try:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(insumos)").fetchall()}
+        if "unidad_compra" not in cols:
+            conn.execute("ALTER TABLE insumos ADD COLUMN unidad_compra TEXT")
+        if "factor_compra" not in cols:
+            conn.execute("ALTER TABLE insumos ADD COLUMN factor_compra REAL")
+        vacias = {r[0]: (r[1] or "").strip().lower() for r in conn.execute(
+            "SELECT cod_ins, unidad FROM insumos "
+            "WHERE unidad_compra IS NULL OR unidad_compra = ''").fetchall()}
+        if vacias and CATALOGO_DB.exists():
+            m = sqlite3.connect(f"file:{CATALOGO_DB}?mode=ro", uri=True)
+            try:
+                mcols = {r[1] for r in m.execute("PRAGMA table_info(insumos)").fetchall()}
+                if {"unidad_compra", "factor_compra"} <= mcols:
+                    for cod, unid, uc, f in m.execute(
+                            "SELECT cod_ins, unidad, unidad_compra, factor_compra FROM insumos "
+                            "WHERE unidad_compra IS NOT NULL AND unidad_compra <> '' "
+                            "AND factor_compra > 0").fetchall():
+                        if cod in vacias and vacias[cod] == (unid or "").strip().lower():
+                            conn.execute("UPDATE insumos SET unidad_compra = ?, factor_compra = ? "
+                                         "WHERE cod_ins = ?", (uc, f, cod))
+            finally:
+                m.close()
+        conn.commit()
+    except sqlite3.Error:
+        conn.rollback()
+
+
 def cargar_maestro_desde_db(carpeta_data: Path) -> dict:
     conn = conectar_base_particular(carpeta_data)
+    _completar_unidad_compra(conn)   # migración automática para obras viejas
     cur  = conn.cursor()
 
     rubros_ui, id_rs_to_padre, id_rs_to_subrubro = _build_id_rs_lookup(cur)

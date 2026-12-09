@@ -1294,11 +1294,25 @@ class VentanaObra(tk.Toplevel):
         "T": "T · Subc. total",
     }
     _MODALIDAD_LEYENDA = [
-        ("S", "subcontrato de MdeO con mezcla en obra"),
+        ("S", "subcontrato de MdeO"),
         ("E", "subcontrato de MdeO con H° elaborado"),
         ("M", "subcontrato de MdeO con premezcla"),
         ("T", "subcontrato total (materiales y MdeO)"),
     ]
+
+    # Componentes de mezcla hecha en obra (el 1412, cemento para espolvorear, no cuenta)
+    _INS_MEZCLA = {"1411", "2211", "2212", "2230", "1511", "2221", "2222"}
+
+    def _texto_modalidad(self, cod_tar: str, letra: str) -> str:
+        """Texto de la columna Modalidad. Sin letra: «Propia c/mezcla en obra» solo
+        si la tarea lleva mezcla (cemento, cal o arena); si no, «Propia»."""
+        if not cod_tar:
+            return ""
+        if not letra:
+            lleva = any(x["cod_ins"] in self._INS_MEZCLA
+                        for x in self.maestro["incidencias"].get(cod_tar, []))
+            return self._MODALIDAD[""] if lleva else "Propia"
+        return self._MODALIDAD.get(letra, letra)
 
     @staticmethod
     def _grupo_modalidad(letra: str) -> str:
@@ -1456,7 +1470,7 @@ class VentanaObra(tk.Toplevel):
             grupo = self._grupo_modalidad(subcont)
             if tag != "solo_insumos" and grupo != "propia":
                 tags += ("mod_" + grupo,)
-            modalidad = self._MODALIDAD.get(subcont, subcont) if cod_tar else ""
+            modalidad = self._texto_modalidad(cod_tar, subcont)
             self.tbl_ppto.insert("", "end", iid=iid_tarea, tags=tags,
                 values=(rub, item_num, prefijo + desc, modalidad,
                         unidad, c_str, "", p_str, t_str))
@@ -1581,7 +1595,7 @@ class VentanaObra(tk.Toplevel):
                 if solo:
                     desc += "   [solo insumos · no suma cantidad]"
                 letra = (it.get("subcontrato") or "").strip().upper()
-                modalidad = self._MODALIDAD.get(letra, letra) if it.get("cod_tar") else ""
+                modalidad = self._texto_modalidad(it.get("cod_tar", ""), letra)
                 fila(row, [it.get("rubro", ""), it.get("item", ""), desc, modalidad,
                            it.get("unidad", ""),
                            cant or None, None, pu or None, (pu * cant) or None],
