@@ -1276,6 +1276,28 @@ class VentanaObra(tk.Toplevel):
             Path(ruta).write_text("\n".join(lineas), encoding="utf-8")
             messagebox.showinfo("Exportado", f"{len(falt)} insumos exportados.",
                                 parent=self)
+    # Modalidad de cada ítem del presupuesto (letra de variante de la tarea)
+    _MODALIDAD = {
+        "":  "Propia c/mezcla en obra",
+        "W": "Propia c/H°E°",
+        "S": "S · Subc. MdeO",
+        "E": "E · Subc. MdeO c/H°E°",
+        "X": "X · Subc. sin elab. manual",
+        "M": "M · Subc. c/premezcla",
+        "T": "T · Subc. total",
+    }
+    _MODALIDAD_LEYENDA = [
+        ("S", "subcontrato de MdeO con mezcla en obra"),
+        ("E", "subcontrato de MdeO con H° elaborado"),
+        ("M", "subcontrato de MdeO con premezcla"),
+        ("T", "subcontrato total (materiales y MdeO)"),
+    ]
+
+    @staticmethod
+    def _grupo_modalidad(letra: str) -> str:
+        """'propia' (sin letra o W), 'subc' (S, E, X, M) o 'total' (T)."""
+        return "propia" if letra in ("", "W") else "total" if letra == "T" else "subc"
+
     def _build_presupuesto(self):
         f = self.tab_ppto
         frm_top = tk.Frame(f, bg=COLOR_BG)
@@ -1285,22 +1307,26 @@ class VentanaObra(tk.Toplevel):
         tk.Button(frm_top, text="📄 Exportar Excel", bg=COLOR_VERDE, fg="white",
                   font=FUENTE_S, relief="flat", padx=8, pady=3, cursor="hand2",
                   command=self._exportar_presupuesto).pack(side="right")
+        tk.Label(f, text="Modalidad:   " + "   ·   ".join(
+                     f"{l} = {d}" for l, d in self._MODALIDAD_LEYENDA),
+                 bg=COLOR_BG, font=FUENTE_S, fg="#555", anchor="w", justify="left",
+                 wraplength=1100).pack(side="top", fill="x", padx=12, pady=(0, 2))
         # Tarea:  P. Parcial = precio unitario de la tarea; Total = P. Parcial × cantidad.
         # Insumo: Cantidad = incidencia; P. Insumo = precio del insumo;
         #         P. Parcial = incidencia × precio; Total = P. Parcial × cantidad de la tarea.
-        cols = ("rubro", "item", "descripcion", "unidad", "cantidad", "precio",
-                "parcial", "total")
+        cols = ("rubro", "item", "descripcion", "modalidad", "unidad", "cantidad",
+                "precio", "parcial", "total")
         self.tbl_ppto = ttk.Treeview(f, columns=cols, show="headings",
                                      selectmode="browse")
-        anchos = {"rubro": 42, "item": 42, "descripcion": 280,
+        anchos = {"rubro": 42, "item": 42, "descripcion": 280, "modalidad": 150,
                   "unidad": 56, "cantidad": 80, "precio": 100, "parcial": 100,
                   "total": 110}
         textos = {"rubro": "Rubro", "item": "Ítem", "descripcion": "Descripción",
-                  "unidad": "Unidad", "cantidad": "Cantidad",
+                  "modalidad": "Modalidad", "unidad": "Unidad", "cantidad": "Cantidad",
                   "precio": "P. Insumo", "parcial": "P. Parcial", "total": "Total"}
         anclas = {"rubro": "center", "item": "center", "descripcion": "w",
-                  "unidad": "center", "cantidad": "e", "precio": "e", "parcial": "e",
-                  "total": "e"}
+                  "modalidad": "w", "unidad": "center", "cantidad": "e", "precio": "e",
+                  "parcial": "e", "total": "e"}
         for c in cols:
             self.tbl_ppto.heading(c, text=textos[c])
             self.tbl_ppto.column(c, width=anchos[c], minwidth=24, anchor=anclas[c])
@@ -1323,6 +1349,8 @@ class VentanaObra(tk.Toplevel):
         self.tbl_ppto.tag_configure("total_general",
             background="#1a3a5c", foreground="white",
             font=("Segoe UI", 10, "bold"))
+        self.tbl_ppto.tag_configure("mod_subc",  foreground="#a04000")
+        self.tbl_ppto.tag_configure("mod_total", foreground="#0b6e4f")
         self.tbl_ppto.bind("<ButtonRelease-1>", self._toggle_ppto)
         self.tbl_ppto.bind("<Double-1>", self._editar_precio_tarea)
         self.lbl_total_ppto = tk.Label(f, text="", bg="#e8f0f8",
@@ -1366,7 +1394,7 @@ class VentanaObra(tk.Toplevel):
                 sub_str = f"$ {self._fmt_pp(sub)}" if sub else ""
                 self.tbl_ppto.insert("", "end",
                     iid=f"rub_{idx}", tags=("rub_hdr",),
-                    values=(rub, "", desc, "", "", "", "", sub_str))
+                    values=(rub, "", desc, "", "", "", "", "", sub_str))
                 continue
             cod_tar  = it.get("cod_tar", "")
             subcont  = (it.get("subcontrato") or "").strip().upper()
@@ -1417,15 +1445,20 @@ class VentanaObra(tk.Toplevel):
                 desc  += "   [solo insumos · no suma cantidad]"
                 c_str += " ref."
                 tag    = "solo_insumos"
-            self.tbl_ppto.insert("", "end", iid=iid_tarea, tags=(tag,),
-                values=(rub, item_num, prefijo + desc,
+            tags = (tag,)
+            grupo = self._grupo_modalidad(subcont)
+            if tag != "solo_insumos" and grupo != "propia":
+                tags += ("mod_" + grupo,)
+            modalidad = self._MODALIDAD.get(subcont, subcont) if cod_tar else ""
+            self.tbl_ppto.insert("", "end", iid=iid_tarea, tags=tags,
+                values=(rub, item_num, prefijo + desc, modalidad,
                         unidad, c_str, "", p_str, t_str))
             if expandido:
                 if precio_manual:
                     self.tbl_ppto.insert("", "end", iid=f"ins_{idx}_manual", tags=("insumo",),
                         values=("", "", f"    Precio unitario fijado a mano · el análisis da "
                                         f"$ {self._fmt_pp(precio_analisis)}",
-                                "", "", "", "", ""))
+                                "", "", "", "", "", ""))
                 for j, ins in enumerate(insumos_detalle):
                     tag_ins = "insumo" if j % 2 == 0 else "insumo_alt"
                     p_i = f"$ {self._fmt_pu(ins['precio'])}" if ins['precio'] else "Sin precio"
@@ -1433,14 +1466,14 @@ class VentanaObra(tk.Toplevel):
                     t_i = f"$ {self._fmt_pp(ins['subtotal'] * cant)}" if ins['precio'] else "-"
                     self.tbl_ppto.insert("", "end",
                         iid=f"ins_{idx}_{j}", tags=(tag_ins,),
-                        values=("", "", f"    {ins['nombre']}",
+                        values=("", "", f"    {ins['nombre']}", "",
                                 ins["unidad"], self._fmt_inc(ins["incidencia"]),
                                 p_i, s_i, t_i))
             i_tarea += 1
         if total_general > 0:
             self.tbl_ppto.insert("", "end", iid="total_gen",
                 tags=("total_general",),
-                values=("", "", "TOTAL GENERAL", "", "", "", "",
+                values=("", "", "TOTAL GENERAL", "", "", "", "", "",
                         f"$ {self._fmt_pt(total_general)}"))
         self.lbl_total_ppto.config(
             text=f"Total general:  $ {self._fmt_pt(total_general)}   "
@@ -1498,9 +1531,11 @@ class VentanaObra(tk.Toplevel):
             al_r = Alignment(horizontal="right", vertical="center")
             brd  = Border(bottom=Side(style="thin", color="CCCCCC"))
             f_q, f_p, f_t = '#,##0.00', '"$"#,##0.00', '"$"#,##0'
-            headers = ["Rubro", "Ítem", "Descripción", "Unidad", "Cantidad",
+            fill_mod = {"subc": PatternFill("solid", fgColor="FCE4D6"),
+                        "total": PatternFill("solid", fgColor="E2EFDA")}
+            headers = ["Rubro", "Ítem", "Descripción", "Modalidad", "Unidad", "Cantidad",
                        "P. Insumo", "P. Parcial", "Total"]
-            for i, (h, w) in enumerate(zip(headers, [8, 8, 55, 9, 12, 14, 14, 16]), 1):
+            for i, (h, w) in enumerate(zip(headers, [8, 8, 55, 24, 9, 12, 14, 14, 16]), 1):
                 c = ws.cell(row=1, column=i, value=h)
                 c.font, c.fill, c.alignment = ft_hdr, fill_h, al_c
                 ws.column_dimensions[c.column_letter].width = w
@@ -1508,7 +1543,7 @@ class VentanaObra(tk.Toplevel):
             ws.sheet_properties.outlinePr.summaryBelow = False
 
             def fila(r, vals, fmts, font, fill=None, nivel=0):
-                alns = [al_c, al_c, al_l, al_c, al_r, al_r, al_r, al_r]
+                alns = [al_c, al_c, al_l, al_l, al_c, al_r, al_r, al_r, al_r]
                 for ci, (v, fm, al) in enumerate(zip(vals, fmts, alns), 1):
                     c = ws.cell(row=r, column=ci, value=v)
                     c.font, c.alignment, c.border = font, al, brd
@@ -1522,7 +1557,7 @@ class VentanaObra(tk.Toplevel):
             row, total_general = 2, 0.0
             for idx, it in enumerate(items):
                 if it.get("es_rubro"):
-                    ws.merge_cells(f"A{row}:H{row}")
+                    ws.merge_cells(f"A{row}:I{row}")
                     c = ws.cell(row=row, column=1,
                                 value=f"  {it.get('rubro', '')}  —  {it.get('descripcion', '')}")
                     c.font, c.fill, c.alignment = ft_hdr, fill_h, al_l
@@ -1538,24 +1573,39 @@ class VentanaObra(tk.Toplevel):
                 solo = it.get("solo_insumos")
                 if solo:
                     desc += "   [solo insumos · no suma cantidad]"
-                fila(row, [it.get("rubro", ""), it.get("item", ""), desc, it.get("unidad", ""),
+                letra = (it.get("subcontrato") or "").strip().upper()
+                modalidad = self._MODALIDAD.get(letra, letra) if it.get("cod_tar") else ""
+                fila(row, [it.get("rubro", ""), it.get("item", ""), desc, modalidad,
+                           it.get("unidad", ""),
                            cant or None, None, pu or None, (pu * cant) or None],
-                     [None, None, None, None, f_q, None, f_t, f_t],
+                     [None, None, None, None, None, f_q, None, f_t, f_t],
                      ft_solo if solo else ft_tar, fill_s if solo else None)
+                if modalidad and self._grupo_modalidad(letra) in fill_mod:
+                    ws.cell(row=row, column=4).fill = fill_mod[self._grupo_modalidad(letra)]
                 row += 1
                 for x in lista:
                     p = precios.get(x["cod_ins"], 0.0) or 0.0
-                    fila(row, ["", "", "    " + cat.get(x["cod_ins"], {}).get("nombre", x["cod_ins"]),
+                    fila(row, ["", "", "    " + cat.get(x["cod_ins"], {}).get("nombre", x["cod_ins"]), "",
                                x.get("unidad", "") or cat.get(x["cod_ins"], {}).get("unidad", ""),
                                x["cantidad"], p or None, (p * x["cantidad"]) or None,
                                (p * x["cantidad"] * cant) or None],
-                         [None, None, None, None, f_q, f_p, f_t, f_t], ft_ins, fill_i, nivel=1)
+                         [None, None, None, None, None, f_q, f_p, f_t, f_t], ft_ins, fill_i, nivel=1)
                     row += 1
-            ws.merge_cells(f"A{row}:G{row}")
+            ws.merge_cells(f"A{row}:H{row}")
             c = ws.cell(row=row, column=1, value="TOTAL GENERAL")
             c.font, c.fill, c.alignment = ft_hdr, fill_t, al_r
-            c = ws.cell(row=row, column=8, value=total_general)
+            c = ws.cell(row=row, column=9, value=total_general)
             c.font, c.fill, c.alignment, c.number_format = ft_hdr, fill_t, al_r, f_t
+            # Leyenda de la columna Modalidad
+            row += 2
+            ws.cell(row=row, column=3, value="Modalidad:").font = Font(name="Segoe UI", bold=True, size=9)
+            for l, d in self._MODALIDAD_LEYENDA:
+                row += 1
+                c = ws.cell(row=row, column=3, value=f"{l} = {d}")
+                c.font = Font(name="Segoe UI", size=9)
+                g = self._grupo_modalidad(l)
+                if g in fill_mod:
+                    c.fill = fill_mod[g]
             ws.freeze_panes = "A2"
 
             # ── Hoja Insumos: total de cada insumo ────────────────────────
@@ -1603,7 +1653,7 @@ class VentanaObra(tk.Toplevel):
         if not iid or not iid.startswith("tar_"):
             return
         col = self.tbl_ppto.identify_column(event.x)
-        if col not in ("#6", "#7"):   # P. Insumo / P. Parcial (el P.U. de la tarea)
+        if col not in ("#7", "#8"):   # P. Insumo / P. Parcial (el P.U. de la tarea)
             return
         idx = int(iid.split("_")[1])
         items = getattr(self.obra, "items_presupuesto", [])

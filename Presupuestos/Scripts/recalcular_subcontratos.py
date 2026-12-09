@@ -68,6 +68,30 @@ def main():
         sys.exit(f"\nNo se pudo guardar {ruta.name}: cerralo en Excel y volvé a intentar.")
     print(f"\nGuardado en {ruta}\n  cambiados: {act}   agregados: {agr}   "
           f"sin cambios: {len(valores) - act - agr}")
+    # La app trabaja con la copia de precios de obraNNN.json y al «Guardar obra» la
+    # vuelca al PU_*.xlsx: si no se actualiza también acá, se pisa lo recalculado.
+    _actualizar_json(obra.ruta_json, valores)
+
+
+def _actualizar_json(ruta_json, valores):
+    import json
+    import shutil
+    from datetime import datetime
+    ruta_json = Path(ruta_json)
+    with open(ruta_json, encoding="utf-8") as f:
+        datos = json.load(f)
+    precios = datos.setdefault("precios", {})
+    cambios = {c: v for c, v in valores.items() if precios.get(c) != v}
+    if not cambios:
+        print(f"  {ruta_json.name}: sin cambios")
+        return
+    bak = ruta_json.with_name(f"{ruta_json.stem}_antes_recalcular_{datetime.now():%Y-%m-%d_%H%M%S}.json")
+    shutil.copy2(ruta_json, bak)
+    precios.update(cambios)
+    with open(ruta_json, "w", encoding="utf-8") as f:
+        json.dump(datos, f, ensure_ascii=False, indent=2)
+    print(f"  {ruta_json.name}: {len(cambios)} precios actualizados (copia en {bak.name})")
+    print("  Si la app está abierta con esta obra, cerrala sin guardar y volvé a abrirla.")
 
 
 if __name__ == "__main__":
